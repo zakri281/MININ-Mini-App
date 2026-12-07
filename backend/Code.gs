@@ -57,8 +57,16 @@ function doPost(e) {
         users.getRange(row,3).setValue(balance-amountNano);
         withdrawals.appendRow([requestId,new Date(),String(user.id),username_(user),wallet,amountNano,"pending","","",""]);
         const amountText = formatNano_(amountNano);
-        sendAdmin_("🪙 Новая заявка на вывод MININ\nИгрок: "+username_(user)+" (ID "+user.id+")\nСумма: "+amountText+" MININ\nTON-кошелёк: "+wallet+"\nЗаявка: "+requestId+"\nСтатус: ожидает ручной выплаты");
-        return json_({ok:true,requestId,status:"pending",balanceNano:balance-amountNano});
+        let adminNotified = true;
+        let notificationError = "";
+        try {
+          sendAdmin_("🪙 Новая заявка на вывод MININ\nИгрок: "+username_(user)+" (ID "+user.id+")\nСумма: "+amountText+" MININ\nTON-кошелёк: "+wallet+"\nЗаявка: "+requestId+"\nСтатус: ожидает ручной выплаты");
+        } catch (notifyErr) {
+          adminNotified = false;
+          notificationError = String(notifyErr && notifyErr.message || notifyErr);
+          console.error("MININ withdrawal notification failed: " + notificationError);
+        }
+        return json_({ok:true,requestId,status:"pending",adminNotified:adminNotified,notificationError:notificationError,balanceNano:balance-amountNano});
       }
       if (body.action === "withdraw_history") {
         const all = withdrawals.getDataRange().getValues(), items=[];
