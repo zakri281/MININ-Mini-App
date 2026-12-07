@@ -49,7 +49,7 @@ function doPost(e) {
         if (!row) return json_({ok:false,error:"Аккаунт не найден"});
         const wallet = String(body.wallet||"").trim();
         const amountNano = parseNano_(body.amount);
-        if (!/^\u005bUQ|EQ\u005d[A-Za-z0-9_-]{46}$/.test(wallet)) return json_({ok:false,error:"Проверьте TON-адрес кошелька"});
+        if (!/^(UQ|EQ)[A-Za-z0-9_-]{46}$/.test(wallet)) return json_({ok:false,error:"Проверьте TON-адрес кошелька"});
         if (!amountNano || amountNano <= 0) return json_({ok:false,error:"Укажите корректную сумму"});
         const balance = Number(users.getRange(row,3).getValue())||0;
         if (amountNano > balance) return json_({ok:false,error:"Недостаточно MININ на балансе"});
