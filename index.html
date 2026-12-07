@@ -10,10 +10,10 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      background-color: #020803;
+      background-color: #f4f6f8;
       background-image:
-        radial-gradient(circle at 50% 54%, rgba(57, 255, 20, 0.55) 0%, rgba(0, 200, 60, 0.28) 38%, rgba(2, 18, 6, 0.94) 74%, #010502 100%);
-      color: #ffffff;
+        radial-gradient(circle at 50% 48%, #ffffff 0%, #f4f6f8 65%, #e9edf2 100%);
+      color: #111111;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -28,10 +28,9 @@
     /* Верхняя плашка */
     .top-pill {
       width: 100%;
-      background: rgba(57, 255, 20, 0.08);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(57, 255, 20, 0.28);
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
       border-radius: 16px;
       padding: 13px 16px;
       display: flex;
@@ -40,23 +39,22 @@
       gap: 8px;
       font-size: 15px;
       font-weight: 800;
-      color: #d8ffd0;
+      color: #111111;
       margin-bottom: 14px;
       letter-spacing: 0.4px;
     }
     .status-dot {
       width: 8px; height: 8px; border-radius: 50%;
-      background: #39ff14;
-      box-shadow: 0 0 12px #39ff14;
+      background: #111111;
       animation: pulse 1.3s infinite;
     }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 
     /* Баннер активной дуэли на Главной */
     .duel-banner {
       display: none;
-      background: linear-gradient(135deg, rgba(255, 110, 40, 0.25), rgba(255, 45, 85, 0.28));
-      border: 1px solid rgba(255, 120, 80, 0.65);
+      background: #111111;
+      color: #ffffff;
       border-radius: 14px;
       padding: 10px 14px;
       margin-bottom: 12px;
@@ -64,7 +62,7 @@
       align-items: center;
       font-size: 12px;
       font-weight: 700;
-      box-shadow: 0 0 20px rgba(255, 80, 50, 0.25);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
     }
     .duel-banner.active { display: flex; }
 
@@ -85,8 +83,13 @@
     .mini-coin {
       width: 34px;
       height: 34px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1.5px solid #111111;
+      padding: 3px;
+      object-fit: contain;
       flex-shrink: 0;
-      filter: drop-shadow(0 0 12px rgba(57, 255, 20, 0.85));
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
       cursor: pointer;
     }
     .balance-value {
@@ -94,7 +97,7 @@
       font-weight: 800;
       letter-spacing: -0.5px;
       font-variant-numeric: tabular-nums;
-      text-shadow: 0 2px 16px rgba(57, 255, 20, 0.5);
+      color: #111111;
     }
 
     /* Центральная монета с 3D-перспективой */
@@ -126,12 +129,12 @@
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      background: linear-gradient(135deg, #d8ff9c 0%, #39ff14 28%, #00b82b 58%, #9eff42 84%, #008a20 100%);
+      background: linear-gradient(145deg, #ffffff 0%, #dfe4ea 50%, #ffffff 100%);
       padding: 8px;
       box-shadow:
-        0 0 55px rgba(57, 255, 20, 0.7),
-        0 0 120px rgba(0, 230, 64, 0.35),
-        inset 0 2px 8px rgba(255, 255, 255, 0.9);
+        0 18px 45px rgba(0, 0, 0, 0.12),
+        0 4px 12px rgba(0, 0, 0, 0.06),
+        inset 0 2px 6px #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -140,52 +143,33 @@
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      background: radial-gradient(circle at 32% 28%, #8aff5c 0%, #19e619 46%, #00991f 86%, #005c12 100%);
-      border: 2px solid rgba(220, 255, 200, 0.55);
+      background: #ffffff;
+      border: 2px solid #111111;
       box-shadow:
-        inset 0 10px 24px rgba(205, 255, 165, 0.55),
-        inset 0 -14px 26px rgba(0, 55, 12, 0.75);
+        inset 0 6px 16px rgba(0, 0, 0, 0.04),
+        inset 0 -8px 18px rgba(0, 0, 0, 0.06);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      padding: 16px;
       position: relative;
       overflow: hidden;
     }
-    .coin-inner::before {
-      content: "";
-      position: absolute;
-      top: -18%;
-      left: -18%;
-      width: 75%;
-      height: 75%;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 68%);
+    .coin-logo-img {
+      width: 88%;
+      height: 88%;
+      object-fit: contain;
       pointer-events: none;
-    }
-    .minin-pickaxe-svg {
-      width: 56%;
-      height: 56%;
-      filter: drop-shadow(0 6px 12px rgba(0, 45, 10, 0.55));
-      z-index: 2;
-    }
-    .coin-ticker {
-      font-size: 16px;
-      font-weight: 900;
-      letter-spacing: 2px;
-      color: #ffffff;
-      text-shadow: 0 2px 8px rgba(0, 45, 10, 0.8);
-      z-index: 2;
-      margin-top: -4px;
+      user-select: none;
     }
 
     .float-text {
       position: fixed;
       pointer-events: none;
-      color: #b8ff9e;
+      color: #111111;
       font-weight: 800;
       font-size: 18px;
-      text-shadow: 0 0 14px rgba(57, 255, 20, 0.95);
+      text-shadow: 0 2px 10px rgba(255, 255, 255, 0.9);
       z-index: 500;
       transform: translate(-50%, -50%);
       animation: floatUp 0.85s ease-out forwards;
@@ -201,10 +185,9 @@
     .glass-dock {
       width: 100%;
       max-width: 240px;
-      background: rgba(57, 255, 20, 0.12);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(57, 255, 20, 0.32);
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
       border-radius: 18px;
       display: flex;
       align-items: center;
@@ -214,7 +197,7 @@
       flex: 1;
       background: transparent;
       border: none;
-      color: rgba(255, 255, 255, 0.78);
+      color: #7c8490;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -224,7 +207,7 @@
       position: relative;
       padding: 2px 0;
     }
-    .dock-btn.active { color: #9eff7a; }
+    .dock-btn.active { color: #111111; }
     .dock-btn + .dock-btn::before {
       content: "";
       position: absolute;
@@ -232,7 +215,7 @@
       top: 18%;
       height: 64%;
       width: 1px;
-      background: rgba(57, 255, 20, 0.28);
+      background: rgba(0, 0, 0, 0.1);
     }
     .dock-icon { font-size: 20px; line-height: 1.1; }
     .dock-label { font-size: 11px; font-weight: 700; }
@@ -253,7 +236,7 @@
       font-weight: 800;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 10px rgba(255, 59, 48, 0.85);
+      box-shadow: 0 2px 8px rgba(255, 59, 48, 0.45);
     }
     .notif-badge.show { display: inline-flex; }
 
@@ -264,10 +247,9 @@
       gap: 12px;
     }
     .more-item {
-      background: linear-gradient(155deg, rgba(57, 255, 20, 0.1), rgba(4, 22, 8, 0.8));
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(57, 255, 20, 0.22);
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.07);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
       border-radius: 20px;
       padding: 15px 14px;
       display: flex;
@@ -276,38 +258,38 @@
       justify-content: space-between;
       gap: 12px;
       cursor: pointer;
-      color: #fff;
+      color: #111111;
       position: relative;
       overflow: hidden;
       transition: transform 0.1s ease, border-color 0.15s ease;
     }
-    .more-item:active { transform: scale(0.96); border-color: rgba(57, 255, 20, 0.7); }
+    .more-item:active { transform: scale(0.96); border-color: #111111; }
     .more-item.featured {
       grid-column: span 2;
       flex-direction: row;
       align-items: center;
-      background: linear-gradient(135deg, rgba(57, 255, 20, 0.22), rgba(8, 28, 12, 0.86));
-      border-color: rgba(57, 255, 20, 0.5);
+      background: #111111;
+      color: #ffffff;
+      border-color: #111111;
       padding: 16px;
     }
+    .more-item.featured .more-sub { color: rgba(255, 255, 255, 0.68); }
     .more-icon-wrap {
       width: 44px; height: 44px; border-radius: 14px;
       display: flex; align-items: center; justify-content: center;
       font-size: 22px; flex-shrink: 0;
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #f2f4f7;
+      border: 1px solid rgba(0, 0, 0, 0.06);
     }
-    .ic-duel     { background: linear-gradient(135deg, #39ff14, #00b82b); box-shadow: 0 4px 14px rgba(57, 255, 20, 0.45); color: #021204; }
-    .ic-stake    { background: linear-gradient(135deg, #22d68a, #0b8a55); box-shadow: 0 4px 14px rgba(34, 214, 138, 0.35); }
-    .ic-transfer { background: linear-gradient(135deg, #7cff42, #00a838); box-shadow: 0 4px 14px rgba(57, 255, 20, 0.35); }
-    .ic-checks   { background: linear-gradient(135deg, #b8ff3c, #24b300); box-shadow: 0 4px 14px rgba(150, 255, 40, 0.35); }
-    .ic-promo    { background: linear-gradient(135deg, #ffd166, #f77f00); box-shadow: 0 4px 14px rgba(247, 150, 0, 0.35); }
-    .ic-friends  { background: linear-gradient(135deg, #aaff00, #38b000); box-shadow: 0 4px 14px rgba(120, 230, 0, 0.35); }
-    .ic-withdraw { background: linear-gradient(135deg, #38ef7d, #11998e); box-shadow: 0 4px 14px rgba(30, 200, 140, 0.35); }
+    .more-item.featured .more-icon-wrap {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
 
     .more-text { display: flex; flex-direction: column; gap: 3px; }
     .more-title { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
-    .more-sub { font-size: 11px; color: rgba(220, 255, 220, 0.65); line-height: 1.3; }
-    .more-arrow { font-size: 20px; color: rgba(57, 255, 20, 0.7); margin-left: auto; }
+    .more-sub { font-size: 11px; color: #6c7581; line-height: 1.3; }
+    .more-arrow { font-size: 20px; color: rgba(255, 255, 255, 0.6); margin-left: auto; }
 
     .lock-badge {
       display: none;
@@ -317,8 +299,8 @@
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(57, 255, 20, 0.3);
+      background: #f2f4f7;
+      border: 1px solid rgba(0, 0, 0, 0.08);
       font-size: 12px;
       align-items: center;
       justify-content: center;
@@ -328,101 +310,103 @@
     /* Внутренние страницы */
     .sub-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
     .back-btn {
-      background: rgba(57, 255, 20, 0.14);
-      border: 1px solid rgba(57, 255, 20, 0.3);
-      color: #fff; padding: 8px 14px; border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      color: #111111; padding: 8px 14px; border-radius: 12px;
       font-size: 13px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
-    .section-title { font-size: 20px; font-weight: 800; color: #fff; }
+    .section-title { font-size: 20px; font-weight: 800; color: #111111; }
     .glass-card {
-      background: rgba(6, 28, 10, 0.75);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(57, 255, 20, 0.25);
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
       border-radius: 16px;
       padding: 14px;
       display: flex; flex-direction: column; gap: 8px;
     }
-    .glass-card.active { border-color: #39ff14; box-shadow: 0 0 18px rgba(57, 255, 20, 0.25); }
+    .glass-card.active { border-color: #111111; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); }
     .server-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; }
-    .server-stats { font-size: 12px; color: #8aff70; font-weight: 600; }
+    .server-stats { font-size: 12px; color: #4b5563; font-weight: 600; }
 
     .ctrl-btn {
       flex: 1; padding: 11px 10px; border-radius: 12px;
-      border: 1px solid rgba(57, 255, 20, 0.28);
-      background: rgba(57, 255, 20, 0.12);
-      color: #fff; font-size: 13px; font-weight: 700; cursor: pointer;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      background: #f2f4f7;
+      color: #111111; font-size: 13px; font-weight: 700; cursor: pointer;
     }
     .ctrl-btn.primary {
-      background: linear-gradient(135deg, #39ff14, #00b82b);
-      border-color: rgba(180, 255, 140, 0.75);
-      color: #021404;
-      font-weight: 800;
+      background: #111111;
+      border-color: #111111;
+      color: #ffffff;
+      font-weight: 700;
     }
-    .ctrl-btn.danger { background: rgba(235, 55, 55, 0.85); border-color: rgba(255, 120, 120, 0.6); }
+    .ctrl-btn.danger { background: #ef4444; border-color: #ef4444; color: #ffffff; }
     .controls { display: flex; gap: 8px; }
 
     .field-input, .modal input, .modal select {
       width: 100%; padding: 11px 12px; border-radius: 10px;
-      border: 1px solid rgba(57, 255, 20, 0.25);
-      background: rgba(2, 16, 5, 0.82); color: #fff; font-size: 14px; outline: none;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      background: #f8f9fa; color: #111111; font-size: 14px; outline: none;
     }
 
     /* Модальные окна */
     .modal-bg {
       display: none; position: fixed; inset: 0;
-      background: rgba(2, 10, 4, 0.84); backdrop-filter: blur(8px);
+      background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(6px);
       align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
     .modal-bg.open { display: flex; }
     .modal {
       width: 100%; max-width: 380px; max-height: 85vh; overflow-y: auto;
-      background: rgba(6, 26, 10, 0.94);
-      border: 1px solid rgba(57, 255, 20, 0.3);
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.18);
       border-radius: 20px; padding: 18px;
       display: flex; flex-direction: column; gap: 10px;
+      color: #111111;
     }
-    .modal h3 { font-size: 17px; color: #fff; }
-    .modal-hint { font-size: 12px; color: rgba(220, 255, 220, 0.72); line-height: 1.4; }
+    .modal h3 { font-size: 17px; color: #111111; }
+    .modal-hint { font-size: 12px; color: #6b7280; line-height: 1.4; }
     .ref-box {
-      background: rgba(2, 16, 5, 0.8);
-      border: 1px solid rgba(57, 255, 20, 0.25);
+      background: #f4f6f8;
+      border: 1px solid rgba(0, 0, 0, 0.1);
       border-radius: 10px; padding: 10px;
-      font-size: 12px; color: #8aff70; word-break: break-all;
+      font-size: 12px; color: #111111; word-break: break-all;
     }
 
     .user-list { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
     .user-item {
-      background: rgba(2, 16, 5, 0.75);
-      border: 1px solid rgba(57, 255, 20, 0.2);
+      background: #f8f9fa;
+      border: 1px solid rgba(0, 0, 0, 0.08);
       border-radius: 12px; padding: 10px;
       display: flex; flex-direction: column; gap: 6px; font-size: 12px;
     }
-    .user-item.banned { border-color: #ff4d4f; opacity: 0.8; }
+    .user-item.banned { border-color: #ef4444; opacity: 0.75; }
     .user-top { display: flex; justify-content: space-between; font-weight: 700; }
     .user-actions { display: flex; gap: 6px; }
     .mini-btn {
       flex: 1; padding: 7px 8px; border-radius: 8px;
-      border: 1px solid rgba(57, 255, 20, 0.25);
-      background: rgba(57, 255, 20, 0.14);
-      color: #fff; font-size: 11px; font-weight: 700; cursor: pointer;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      background: #ffffff;
+      color: #111111; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .mini-btn.ban { background: rgba(235, 55, 55, 0.8); border-color: rgba(255, 120, 120, 0.5); }
-    .mini-btn.unban { background: rgba(40, 180, 90, 0.8); }
+    .mini-btn.ban { background: #ef4444; border-color: #ef4444; color: #ffffff; }
+    .mini-btn.unban { background: #10b981; border-color: #10b981; color: #ffffff; }
 
     #banScreen {
       display: none; position: fixed; inset: 0;
-      background: #020803; z-index: 999;
+      background: #ffffff; z-index: 999;
       flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 24px; gap: 12px;
+      text-align: center; padding: 24px; gap: 12px; color: #111111;
     }
     #banScreen.open { display: flex; }
   </style>
 </head>
 <body>
   <div id="banScreen">
-    <h2 style="color:#ff4d4f;">🚫 Доступ ограничен</h2>
-    <p id="banReason" style="color:rgba(255,255,255,0.7); font-size:14px;">Ваш аккаунт заблокирован администратором.</p>
+    <h2 style="color:#ef4444;">🚫 Доступ ограничен</h2>
+    <p id="banReason" style="color:#6b7280; font-size:14px;">Ваш аккаунт заблокирован администратором.</p>
   </div>
 
   <!-- ВКЛАДКА 1: ГЛАВНАЯ -->
@@ -439,17 +423,7 @@
 
     <div class="balance-block">
       <div class="balance-row">
-        <svg class="mini-coin" id="secretAdminTrigger" viewBox="0 0 64 64" fill="none">
-          <defs>
-            <linearGradient id="mc1" x1="0" y1="0" x2="64" y2="64">
-              <stop offset="0%" stop-color="#d8ff9c"/>
-              <stop offset="50%" stop-color="#39ff14"/>
-              <stop offset="100%" stop-color="#008a20"/>
-            </linearGradient>
-          </defs>
-          <circle cx="32" cy="32" r="30" fill="url(#mc1)" stroke="#e2ffd8" stroke-width="2.5"/>
-          <path d="M24 44l14-14M30 18h14v14l-5-5-11 11-4-4 11-11-5-5z" stroke="#ffffff" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>
-        </svg>
+        <img src="logo.png" alt="MININ" class="mini-coin" id="secretAdminTrigger" />
         <div class="balance-value" id="balance">0.000000000</div>
       </div>
     </div>
@@ -458,30 +432,7 @@
       <button class="coin-btn" id="mineBtn" aria-label="Click MININ">
         <div class="coin-outer">
           <div class="coin-inner">
-            <!-- Пиксельная кирка MININ -->
-            <svg class="minin-pickaxe-svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
-              <!-- Рукоятка в шахматку -->
-              <rect x="2" y="13" width="1" height="1" fill="#f5fff0"/>
-              <rect x="3" y="12" width="1" height="1" fill="#005c12"/>
-              <rect x="4" y="11" width="1" height="1" fill="#f5fff0"/>
-              <rect x="5" y="10" width="1" height="1" fill="#005c12"/>
-              <rect x="6" y="9" width="1" height="1" fill="#f5fff0"/>
-              <rect x="7" y="8" width="1" height="1" fill="#005c12"/>
-              <rect x="8" y="7" width="1" height="1" fill="#f5fff0"/>
-              <rect x="9" y="6" width="1" height="1" fill="#005c12"/>
-              <rect x="10" y="5" width="1" height="1" fill="#f5fff0"/>
-              <!-- Головка кирки -->
-              <rect x="5" y="2" width="6" height="1" fill="#ffffff"/>
-              <rect x="4" y="3" width="2" height="1" fill="#ffffff"/>
-              <rect x="9" y="3" width="3" height="1" fill="#ffffff"/>
-              <rect x="3" y="4" width="1" height="1" fill="#ffffff"/>
-              <rect x="10" y="4" width="3" height="1" fill="#ffffff"/>
-              <rect x="11" y="5" width="2" height="1" fill="#ffffff"/>
-              <rect x="11" y="6" width="2" height="2" fill="#ffffff"/>
-              <rect x="11" y="8" width="2" height="2" fill="#ffffff"/>
-              <rect x="11" y="10" width="1" height="1" fill="#ffffff"/>
-            </svg>
-            <div class="coin-ticker">MININ</div>
+            <img src="logo.png" alt="MININ" class="coin-logo-img" />
           </div>
         </div>
       </button>
@@ -513,7 +464,7 @@
     <div class="more-grid">
       <div class="more-item featured" id="menuDuels">
         <span class="notif-badge" id="duelsBadge" style="top:12px; right:36px;">0</span>
-        <div class="more-icon-wrap ic-duel">⚔️</div>
+        <div class="more-icon-wrap">⚔️</div>
         <div class="more-text">
           <div class="more-title">Соревнования</div>
           <div class="more-sub">Брось другу вызов на ставку и время</div>
@@ -522,7 +473,7 @@
       </div>
 
       <div class="more-item" id="menuChecks">
-        <div class="more-icon-wrap ic-checks">🧾</div>
+        <div class="more-icon-wrap">🧾</div>
         <div class="more-text">
           <div class="more-title">Чеки</div>
           <div class="more-sub">Ссылки на раздачу MININ</div>
@@ -530,7 +481,7 @@
       </div>
 
       <div class="more-item" id="menuPromo">
-        <div class="more-icon-wrap ic-promo">🎟</div>
+        <div class="more-icon-wrap">🎟</div>
         <div class="more-text">
           <div class="more-title">Промокоды</div>
           <div class="more-sub">Активировать бонус</div>
@@ -539,7 +490,7 @@
 
       <div class="more-item" id="menuStaking">
         <span class="lock-badge" id="lockStaking">🔒</span>
-        <div class="more-icon-wrap ic-stake">🏦</div>
+        <div class="more-icon-wrap">🏦</div>
         <div class="more-text">
           <div class="more-title">Стейкинг</div>
           <div class="more-sub">MININ Stakers</div>
@@ -547,7 +498,7 @@
       </div>
 
       <div class="more-item" id="menuTransfer">
-        <div class="more-icon-wrap ic-transfer">🔁</div>
+        <div class="more-icon-wrap">🔁</div>
         <div class="more-text">
           <div class="more-title">Переводы</div>
           <div class="more-sub">Отправить другу</div>
@@ -555,7 +506,7 @@
       </div>
 
       <div class="more-item" id="menuFriends">
-        <div class="more-icon-wrap ic-friends">🧸</div>
+        <div class="more-icon-wrap">🧸</div>
         <div class="more-text">
           <div class="more-title">Друзья</div>
           <div class="more-sub">+0.1 MININ за друга</div>
@@ -563,7 +514,7 @@
       </div>
 
       <div class="more-item" id="menuWithdraw">
-        <div class="more-icon-wrap ic-withdraw">💸</div>
+        <div class="more-icon-wrap">💸</div>
         <div class="more-text">
           <div class="more-title">Вывод MININ</div>
           <div class="more-sub">На TON-кошелёк</div>
@@ -582,7 +533,7 @@
 
     <div class="glass-card" style="margin-bottom:12px;">
       <div style="font-weight:700; font-size:15px;">Бросить вызов другу</div>
-      <div class="modal-hint" id="duelBalHint" style="color:#8aff70; font-weight:700;">Доступно: 0.000000 MININ</div>
+      <div class="modal-hint" id="duelBalHint" style="color:#111111; font-weight:700;">Доступно: 0.000000 MININ</div>
       <input type="text" class="field-input" id="duelTargetInput" placeholder="ID или @username друга" />
       <input type="number" class="field-input" id="duelBetInput" step="0.01" placeholder="Ставка (мин. 0.01 MININ)" />
       <div class="controls">
@@ -613,7 +564,7 @@
     </div>
     <div class="glass-card">
       <div class="modal-hint">Мгновенный перевод любому игроку по Telegram ID или @username (мин. 0.01 MININ). Получателю придёт уведомление в Telegram.</div>
-      <div class="modal-hint" id="transferBalHint" style="color:#8aff70; font-weight:700;">Доступно: 0.000000 MININ</div>
+      <div class="modal-hint" id="transferBalHint" style="color:#111111; font-weight:700;">Доступно: 0.000000 MININ</div>
       <input type="text" class="field-input" id="transferTargetInput" placeholder="ID или @username получателя" />
       <input type="number" class="field-input" id="transferAmountInput" step="0.01" placeholder="Сумма (MININ)" />
       <button class="ctrl-btn primary" id="sendTransferBtn">🚀 Отправить MININ</button>
@@ -631,7 +582,7 @@
     <div class="glass-card" style="margin-bottom:12px;">
       <div style="font-weight:700; font-size:15px;">MININ Stakers</div>
       <div class="modal-hint">Передай MININ команде на выбранный срок — по истечении времени монеты вернутся на баланс с процентом.</div>
-      <div class="modal-hint" id="stakeBalHint" style="color:#8aff70; font-weight:700;">Доступно: 0.000000 MININ</div>
+      <div class="modal-hint" id="stakeBalHint" style="color:#111111; font-weight:700;">Доступно: 0.000000 MININ</div>
       <select class="field-input" id="stakePlanSelect">
         <option value="1h">1 час — +2%</option>
         <option value="24h">24 часа — +10%</option>
@@ -661,7 +612,7 @@
 
     <div class="glass-card" style="margin-bottom:12px;">
       <div style="font-weight:700; font-size:15px;">Создать чек на раздачу</div>
-      <div class="modal-hint" id="checkBalHint" style="color:#8aff70; font-weight:700;">Доступно: 0.000000 MININ</div>
+      <div class="modal-hint" id="checkBalHint" style="color:#111111; font-weight:700;">Доступно: 0.000000 MININ</div>
       <input type="number" class="field-input" id="checkAmountInput" step="0.01" placeholder="Сумма на 1 активацию (мин. 0.01)" />
       <input type="number" class="field-input" id="checkMaxUsesInput" min="1" max="1000" placeholder="Кол-во активаций (напр. 5)" />
       <button class="ctrl-btn primary" id="createCheckBtn">🧾 Создать чек</button>
@@ -702,7 +653,7 @@
     <div class="modal">
       <h3>🧸 Приглашай друзей</h3>
       <div class="modal-hint">Получай <b>+0.1 MININ</b> за каждого нового друга, который запустит кликер по твоей ссылке.</div>
-      <div class="modal-hint" id="refStats" style="color:#4ce88a; font-weight:700;">Приглашено: 0 чел. • Заработано: 0.0 MININ</div>
+      <div class="modal-hint" id="refStats" style="color:#10b981; font-weight:700;">Приглашено: 0 чел. • Заработано: 0.0 MININ</div>
       <div class="ref-box" id="refLinkBox">https://t.me/...</div>
       <div class="controls">
         <button class="ctrl-btn" id="copyRefBtn">📋 Копировать</button>
@@ -723,7 +674,7 @@
         <button class="ctrl-btn" id="closeWithdraw">Отмена</button>
         <button class="ctrl-btn primary" id="sendWithdraw">Отправить</button>
       </div>
-      <div style="border-top:1px solid rgba(57, 255, 20, 0.2); padding-top:10px; margin-top:4px;">
+      <div style="border-top:1px solid rgba(0, 0, 0, 0.08); padding-top:10px; margin-top:4px;">
         <div style="font-size:13px; font-weight:700; margin-bottom:6px;">Мои заявки</div>
         <div class="user-list" id="withdrawHistoryList" style="max-height:150px;">
           <div class="modal-hint">Загрузка...</div>
@@ -807,7 +758,7 @@
     if (tg) {
       tg.ready();
       tg.expand();
-      if (tg.setHeaderColor) tg.setHeaderColor("#020803");
+      if (tg.setHeaderColor) tg.setHeaderColor("#f4f6f8");
       startParam = tg.initDataUnsafe?.start_param || "";
       if (tg.initDataUnsafe?.user) {
         const u = tg.initDataUnsafe.user;
@@ -1044,7 +995,7 @@
           card.innerHTML = `
             <div class="server-head">
               <span>🧾 ${c.amountPerUse} MININ × ${c.maxUses}</span>
-              <span style="color:${done ? '#8b949e' : '#39ff14'};">${c.claimedCount} / ${c.maxUses}</span>
+              <span style="color:${done ? '#9ca3af' : '#10b981'};">${c.claimedCount} / ${c.maxUses}</span>
             </div>
             <div class="ref-box">${link}</div>
             <div class="controls">
@@ -1152,8 +1103,8 @@
           const mins = Math.floor((leftSec % 3600) / 60);
           const timeLeft = leftSec > 0 ? `⏱ Осталось: ${hrs}ч ${mins}м` : "⏳ Выплата...";
           const statusHtml = st.status === "completed"
-            ? `<span style="color:#39ff14;">✅ Выплачено</span>`
-            : `<span style="color:#ffd166;">${timeLeft}</span>`;
+            ? `<span style="color:#10b981;">✅ Выплачено</span>`
+            : `<span style="color:#d97706;">${timeLeft}</span>`;
 
           const card = document.createElement("div");
           card.className = "glass-card" + (st.status === "active" ? " active" : "");
@@ -1258,10 +1209,10 @@
 
           if (d.status === "pending") {
             if (isChallenger) {
-              statusHtml = `<span style="color:#ffd166;">⏳ Ждём ответа</span>`;
+              statusHtml = `<span style="color:#d97706;">⏳ Ждём ответа</span>`;
               actionHtml = `<button class="ctrl-btn danger" data-duel-act="cancel" data-id="${d.duelId}">Отменить вызов</button>`;
             } else {
-              statusHtml = `<span style="color:#39ff14;">🔥 Входящий вызов!</span>`;
+              statusHtml = `<span style="color:#10b981;">🔥 Входящий вызов!</span>`;
               actionHtml = `
                 <div class="controls">
                   <button class="ctrl-btn primary" data-duel-act="accept" data-id="${d.duelId}">✅ Принять</button>
@@ -1269,18 +1220,18 @@
                 </div>`;
             }
           } else if (d.status === "active") {
-            statusHtml = `<span style="color:#ff7b54;">⚔️ ИДЁТ ДУЭЛЬ</span>`;
+            statusHtml = `<span style="color:#ef4444;">⚔️ ИДЁТ ДУЭЛЬ</span>`;
             actionHtml = `<button class="ctrl-btn primary" id="goMineDuelBtn">⛏ Перейти и кликать!</button>`;
           } else if (d.status === "finished") {
             const myClicks = isChallenger ? d.challengerClicks : d.opponentClicks;
             const oppClicks = isChallenger ? d.opponentClicks : d.challengerClicks;
-            if (d.winnerId === "draw") statusHtml = `<span style="color:#8aff70;">🤝 Ничья (${myClicks} : ${oppClicks})</span>`;
-            else if (d.winnerId === tgUser.id) statusHtml = `<span style="color:#39ff14;">🏆 Победа! (${myClicks} : ${oppClicks})</span>`;
-            else statusHtml = `<span style="color:#ff6b6b;">😔 Поражение (${myClicks} : ${oppClicks})</span>`;
+            if (d.winnerId === "draw") statusHtml = `<span style="color:#111111;">🤝 Ничья (${myClicks} : ${oppClicks})</span>`;
+            else if (d.winnerId === tgUser.id) statusHtml = `<span style="color:#10b981;">🏆 Победа! (${myClicks} : ${oppClicks})</span>`;
+            else statusHtml = `<span style="color:#ef4444;">😔 Поражение (${myClicks} : ${oppClicks})</span>`;
           } else if (d.status === "declined") {
-            statusHtml = `<span style="opacity:0.6;">❌ Отклонён</span>`;
+            statusHtml = `<span style="color:#9ca3af;">❌ Отклонён</span>`;
           } else {
-            statusHtml = `<span style="opacity:0.6;">🚫 Отменён</span>`;
+            statusHtml = `<span style="color:#9ca3af;">🚫 Отменён</span>`;
           }
 
           const card = document.createElement("div");
@@ -1509,11 +1460,11 @@
         }
         listEl.innerHTML = "";
         res.withdrawals.forEach(w => {
-          let stText = "⏳ В обработке", stColor = "#ffd166";
+          let stText = "⏳ В обработке", stColor = "#d97706";
           if (w.status === "paid" || w.status === "выплачено" || w.status === "done") {
-            stText = "✅ Выплачено"; stColor = "#39ff14";
+            stText = "✅ Выплачено"; stColor = "#10b981";
           } else if (w.status === "rejected" || w.status === "отклонено") {
-            stText = "❌ Отклонено"; stColor = "#ff6b6b";
+            stText = "❌ Отклонено"; stColor = "#ef4444";
           }
           const shortW = w.wallet.length > 14 ? `${w.wallet.slice(0, 6)}...${w.wallet.slice(-6)}` : w.wallet;
           const item = document.createElement("div");
@@ -1523,7 +1474,7 @@
               <span>${w.amount} MININ (${w.date})</span>
               <span style="color:${stColor};">${stText}</span>
             </div>
-            <div style="opacity:0.65; font-size:11px;">Кошелёк: ${shortW}</div>
+            <div style="color:#6b7280; font-size:11px;">Кошелёк: ${shortW}</div>
           `;
           listEl.appendChild(item);
         });
@@ -1626,7 +1577,7 @@
           item.innerHTML = `
             <div class="user-top">
               <span>${u.username} (${u.userId}) • 👥${u.refCount || 0}</span>
-              <span style="color:#8aff70;">${Number(u.balance).toFixed(5)}</span>
+              <span style="color:#111111;">${Number(u.balance).toFixed(5)}</span>
             </div>
             <div class="user-actions">
               <button class="mini-btn" data-edit="${u.userId}" data-name="${u.username}" data-bal="${u.balance}">✏️ Изменить</button>
