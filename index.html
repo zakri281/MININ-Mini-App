@@ -1,45 +1,2124 @@
-<!doctype html>
-<html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#050805"><title>MININ</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
-:root{--bg:#050805;--panel:rgba(18,29,16,.82);--line:rgba(174,255,90,.18);--acid:#b5ff5c;--green:#75d936;--muted:#9aa994;--white:#f5fff0}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(circle at 50% 42%,#1a3214 0%,#0a1309 45%,#030503 100%);color:var(--white);min-height:100vh;padding:calc(14px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));overflow-x:hidden}
-button,input{font:inherit}.page{display:none;min-height:calc(100vh - 60px);flex-direction:column}.page.active{display:flex}
-.top-pill{border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:16px;padding:13px 16px;text-align:center;font-size:14px;font-weight:800;margin-bottom:12px;letter-spacing:.03em}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acid);box-shadow:0 0 12px var(--acid);margin-right:8px}
-.balance-block{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0 0}.balance-label{font-size:11px;letter-spacing:.18em;color:var(--muted);font-weight:800}.balance-row{display:flex;align-items:center;gap:9px}.balance-value{font-size:clamp(29px,8vw,39px);font-weight:950;letter-spacing:-.06em;font-variant-numeric:tabular-nums;text-shadow:0 0 22px #a6ff3640}.coin-mini{color:var(--acid);font-size:25px}
-.coin-stage{flex:1;min-height:310px;display:grid;place-items:center;perspective:1000px;position:relative;padding:14px 0}.coin{width:min(72vw,280px);aspect-ratio:1;border:0;border-radius:50%;background:transparent;cursor:pointer;position:relative;transform-style:preserve-3d;outline:none;touch-action:manipulation;transition:transform .12s ease}.coin:active{transform:scale(.95)}.coin-outer{position:absolute;inset:0;border-radius:50%;padding:9px;background:linear-gradient(135deg,#e1ffb7,#80cf35 25%,#274c17 58%,#b5ff5c 82%,#355b20);box-shadow:0 0 42px #9cff3d66,0 0 100px #7fff3026,inset 0 2px 9px #fff}.coin-inner{height:100%;border-radius:50%;border:2px solid #d5ff9b80;background:radial-gradient(circle at 33% 25%,#679c3a,#29451b 55%,#0a1308 90%);box-shadow:inset 0 12px 25px #d8ff9b40,inset 0 -16px 30px #000b;display:grid;place-items:center;position:relative;overflow:hidden}.coin-inner:before{content:"";position:absolute;inset:9%;border:1px solid #d0ff8c70;border-radius:50%;box-shadow:inset 0 0 0 5px #b5ff5c18}.coin-logo{width:63%;height:63%;object-fit:contain;filter:drop-shadow(0 5px 12px #000b);z-index:1}.coin-word{position:absolute;bottom:15%;font-size:10px;font-weight:1000;letter-spacing:.35em;color:#e5ffc7;z-index:2}.coin-hint{font-size:11px;letter-spacing:.2em;color:var(--acid);font-weight:850;margin-top:-3px}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MININ Cloud Miner</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-.float{position:fixed;z-index:50;pointer-events:none;color:#efffdc;font-weight:950;font-size:18px;text-shadow:0 0 15px var(--acid);animation:float .8s ease-out forwards}@keyframes float{to{opacity:0;transform:translateY(-95px) scale(1.15)}}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:14px;backdrop-filter:blur(16px)}.card-label{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.13em;text-transform:uppercase}.card-value{font-size:22px;font-weight:950;margin-top:8px}.card-sub{font-size:10px;color:var(--muted);margin-top:4px}
-.bottom{display:flex;gap:10px;margin-top:auto;padding-top:12px}.energy{flex:1;display:flex;align-items:center;gap:8px;padding:10px 5px;color:var(--acid)}.energy strong{font-size:13px}.dock{flex:1.35;display:flex;background:#ffffff16;border:1px solid #ffffff24;border-radius:17px;padding:6px;backdrop-filter:blur(16px)}.dock button{flex:1;border:0;background:transparent;color:#aab6a4;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0;font-size:10px;font-weight:800}.dock button.active{color:var(--acid)}.dock span{font-size:19px}
-.subhead{display:flex;align-items:center;justify-content:space-between;margin:5px 0 14px}.back,.action{border:1px solid var(--line);background:#ffffff0d;color:var(--acid);border-radius:12px;padding:9px 13px;font-size:12px;font-weight:800}.title{font-size:20px;font-weight:950}.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}.menu-item{min-height:112px;text-align:left;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#b5ff5c1c,#101b0e);color:var(--white);padding:14px;display:flex;flex-direction:column;justify-content:space-between}.menu-item strong{font-size:14px}.menu-item small{font-size:10px;color:var(--muted)}.menu-icon{font-size:23px}
-.card.wide{margin-bottom:10px}.profile-avatar{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#c1ff70,#376b1c);color:#14230c;font-size:26px;margin:0 auto 10px}.profile{text-align:center}.profile-name{font-size:18px;font-weight:900}.profile-id{font-size:11px;color:var(--muted);margin-top:5px}.muted{color:var(--muted);font-size:12px;line-height:1.5}.field{width:100%;border:1px solid var(--line);background:#050a04;color:white;border-radius:11px;padding:13px;margin-top:9px;font-size:13px}.action.primary{background:linear-gradient(135deg,#c1ff70,#79c832);color:#14220b;border:0}.action:disabled{opacity:.5}.row{display:flex;gap:8px}.row>*{flex:1}.history-item{padding:12px 0;border-bottom:1px solid var(--line);font-size:12px;display:flex;justify-content:space-between;gap:8px}.pill{font-size:9px;color:var(--acid);border:1px solid var(--line);padding:5px 8px;border-radius:99px}
-@media(prefers-reduced-motion:reduce){.coin{transition:none}}
-</style></head><body>
-<section class="page active" id="home">
- <div class="top-pill"><span class="dot"></span>MININ MINING NETWORK</div>
- <div class="balance-block"><div class="balance-label">МОЙ БАЛАНС</div><div class="balance-row"><span class="coin-mini">◉</span><div class="balance-value" id="balance">0.00000</div></div><div class="pill">MININ TOKEN</div></div>
- <div class="coin-stage"><button class="coin" id="mine" aria-label="Майнить MININ"><div class="coin-outer"><div class="coin-inner"><img class="coin-logo" src="assets/minin-logo.svg" alt="MININ"><div class="coin-word">MININ</div></div></div></button></div>
- <div class="coin-hint" style="text-align:center">НАЖМИ НА МОНЕТУ • +0.00005 MININ</div>
- <div class="stats"><div class="card"><div class="card-label">Всего кликов</div><div class="card-value" id="clicks">0</div><div class="card-sub">Твои нажатия</div></div><div class="card"><div class="card-label">За клик</div><div class="card-value">0.00005</div><div class="card-sub">MININ / TAP</div></div></div>
- <div class="bottom"><div class="energy"><span style="font-size:22px">⚡</span><div><strong>∞ ЭНЕРГИЯ</strong><div class="card-sub">Без ограничений</div></div></div><nav class="dock"><button class="active" data-page="home"><span>◉</span>Майнинг</button><button data-page="more"><span>▦</span>Ещё</button></nav></div>
-</section>
-<section class="page" id="more"><div class="subhead"><button class="back" data-page="home">← Назад</button><div class="title">Ещё</div><span class="pill">MININ</span></div><div class="menu">
-<button class="menu-item" data-page="profile"><span class="menu-icon">👤</span><strong>Мой профиль</strong><small>Аккаунт и статистика</small></button>
-<button class="menu-item" data-page="referrals"><span class="menu-icon">👥</span><strong>Рефералы</strong><small>Приглашай друзей</small></button>
-<button class="menu-item" data-page="tasks"><span class="menu-icon">🎯</span><strong>Задания</strong><small>Скоро появятся</small></button>
-<button class="menu-item" data-page="withdraw"><span class="menu-icon">💸</span><strong>Вывод MININ</strong><small>Заявка на TON-кошелёк</small></button>
-<button class="menu-item" data-page="history"><span class="menu-icon">📜</span><strong>История</strong><small>Клики и заявки</small></button>
-</div><div class="bottom"><div class="dock"><button data-page="home"><span>◉</span>Майнинг</button><button class="active" data-page="more"><span>▦</span>Ещё</button></div></div></section>
-<section class="page" id="profile"><div class="subhead"><button class="back" data-page="more">← Ещё</button><div class="title">Мой профиль</div><span></span></div><div class="card profile"><div class="profile-avatar">👤</div><div class="profile-name" id="username">Игрок Telegram</div><div class="profile-id" id="userid">Telegram ID: —</div><div class="card-value" id="profileBalance">0.00000 MININ</div></div><div class="stats"><div class="card"><div class="card-label">Клики</div><div class="card-value" id="profileClicks">0</div></div><div class="card"><div class="card-label">Награда</div><div class="card-value">0.00005</div><div class="card-sub">MININ за клик</div></div></div></section>
-<section class="page" id="referrals"><div class="subhead"><button class="back" data-page="more">← Ещё</button><div class="title">Рефералы</div><span></span></div><div class="card"><div style="font-size:30px">👥</div><div class="card-value">Приглашай друзей</div><p class="muted" style="margin-top:8px">Реферальная программа будет подключена следующим этапом. Сейчас начисление идёт только за твои клики.</p><div class="field" id="refLink">Ссылка появится после подключения бота</div></div></section>
-<section class="page" id="tasks"><div class="subhead"><button class="back" data-page="more">← Ещё</button><div class="title">Задания</div><span class="pill">СКОРО</span></div><div class="card"><div style="font-size:30px">🎯</div><div class="card-value">Заданий пока нет</div><p class="muted" style="margin-top:8px">На старте MININ добывается только нажатием на монету. Задания добавим позже.</p></div></section>
-<section class="page" id="withdraw"><div class="subhead"><button class="back" data-page="more">← Ещё</button><div class="title">Вывод MININ</div><span class="pill">TON</span></div><div class="card"><div class="card-label">Ручная заявка на выплату</div><p class="muted" style="margin-top:7px">Укажи TON-кошелёк и сумму. Заявка попадёт администратору. Отправка токенов не происходит автоматически.</p><input class="field" id="wallet" placeholder="TON-адрес UQ... / EQ..."><input class="field" id="amount" type="number" min="0.000000001" step="0.000000001" placeholder="Сумма MININ"><button class="action primary" id="send" style="width:100%;margin-top:10px">Отправить заявку</button><p class="muted" id="withdrawNote" style="margin-top:9px">Подключи backend, чтобы отправлять заявки.</p></div></section>
-<section class="page" id="history"><div class="subhead"><button class="back" data-page="more">← Ещё</button><div class="title">История</div><button class="action" id="refreshHistory">↻</button></div><div class="card"><div class="card-label">Последние заявки на вывод</div><div id="historyList" class="muted" style="margin-top:10px">История появится после подключения backend.</div></div></section>
-<script>
-(()=>{const API_URL='https://script.google.com/macros/s/AKfycbx8DkHkFdPCsMEOL1rjWQElcoBYbXcO-TPW6TaxGMx_6bm6ZXELh_26qIF4hOosAKic/exec';const tg=window.Telegram?.WebApp;try{tg?.ready();tg?.expand();tg?.setHeaderColor?.('#050805')}catch(e){}const $=id=>document.getElementById(id);const rewardNano=50000;let balanceNano=0,clicks=0,serverMode=Boolean(API_URL);const fmt=n=>(n/1e9).toLocaleString('en-US',{minimumFractionDigits:5,maximumFractionDigits:5});function render(){$('balance').textContent=fmt(balanceNano);$('clicks').textContent=clicks.toLocaleString('en-US');$('profileBalance').textContent=fmt(balanceNano)+' MININ';$('profileClicks').textContent=clicks.toLocaleString('en-US')}async function api(action,extra={}){const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,initData:tg?.initData||'',...extra})});return res.json()}function notice(t){if(tg?.showAlert)tg.showAlert(t);else alert(t)}document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(b.dataset.page).classList.add('active');document.querySelectorAll('.dock button').forEach(x=>x.classList.toggle('active',x.dataset.page===b.dataset.page));if(b.dataset.page==='history')loadHistory()}));async function mine(){if(!serverMode){notice('Майнинг пока в тестовом режиме. Подключи Apps Script backend для сохранения реального баланса.');return}if(!tg?.initData){notice('Открой Mini App через Telegram.');return}try{const r=await api('mine');if(!r.ok)throw Error(r.error||'Ошибка майнинга');balanceNano=r.balanceNano;clicks=r.clicks;render();const f=document.createElement('div');f.className='float';f.textContent='+0.00005 MININ';f.style.left=(innerWidth/2-70)+'px';f.style.top=(innerHeight/2)+'px';document.body.appendChild(f);f.addEventListener('animationend',()=>f.remove(),{once:true});tg?.HapticFeedback?.impactOccurred('medium')}catch(e){notice(e.message||'Нет соединения с backend')}}$('mine').addEventListener('click',mine);$('send').addEventListener('click',async()=>{if(!serverMode)return $('withdrawNote').textContent='Backend ещё не подключён.';if(!tg?.initData)return $('withdrawNote').textContent='Открой приложение через Telegram.';const wallet=$('wallet').value.trim(),amount=$('amount').value;if(!wallet||!amount)return $('withdrawNote').textContent='Заполни адрес и сумму.';try{$('send').disabled=true;const r=await api('withdraw',{wallet,amount});if(!r.ok)throw Error(r.error);balanceNano=r.balanceNano;render();$('withdrawNote').textContent='Заявка создана: '+r.requestId+ (r.adminNotified===false?' (уведомление администратору не отправлено)':'');$('amount').value=''}catch(e){$('withdrawNote').textContent=e.message||'Не удалось отправить заявку'}finally{$('send').disabled=false}});async function loadHistory(){if(!serverMode){$('historyList').textContent='Backend ещё не подключён.';return}try{const r=await api('withdraw_history');if(!r.ok)throw Error(r.error);$('historyList').innerHTML='';if(!r.withdrawals.length){$('historyList').textContent='Заявок пока нет.';return}r.withdrawals.forEach(w=>{const d=document.createElement('div');d.className='history-item';const l=document.createElement('span');l.textContent=w.amount+' MININ';const s=document.createElement('span');s.textContent=w.status;d.append(l,s);$('historyList').append(d)})}catch(e){$('historyList').textContent=e.message||'Не удалось загрузить историю'}}$('refreshHistory').addEventListener('click',loadHistory);const u=tg?.initDataUnsafe?.user;if(u){$('username').textContent=[u.first_name,u.last_name].filter(Boolean).join(' ')||(u.username?'@'+u.username:'Игрок Telegram');$('userid').textContent='Telegram ID: '+u.id}if(serverMode&&tg?.initData){api('bootstrap').then(r=>{if(r.ok){balanceNano=r.balanceNano;clicks=r.clicks;render()}}).catch(()=>{})}render()})();
-</script></body></html>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background-color: #02050d;
+      background-image:
+        radial-gradient(circle at 50% 54%, rgba(0, 148, 255, 0.72) 0%, rgba(0, 82, 204, 0.38) 38%, rgba(2, 10, 30, 0.92) 74%, #010308 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 16px 24px 16px;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .tab-page { display: none; flex-direction: column; flex: 1; }
+    .tab-page.active { display: flex; }
+
+    /* Верхняя плашка */
+    .top-pill {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+    .top-pill:active { background: rgba(255, 255, 255, 0.14); }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #38e878;
+      box-shadow: 0 0 10px #38e878;
+      animation: pulse 1.3s infinite;
+    }
+    .status-dot.paused { background: #ff4d4f; box-shadow: 0 0 10px #ff4d4f; animation: none; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    /* Баннер активной дуэли на Главной */
+    .duel-banner {
+      display: none;
+      background: linear-gradient(135deg, rgba(255, 110, 40, 0.25), rgba(255, 45, 85, 0.28));
+      border: 1px solid rgba(255, 120, 80, 0.65);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 0 20px rgba(255, 80, 50, 0.25);
+    }
+    .duel-banner.active { display: flex; }
+
+    /* Баланс и ранг */
+    .balance-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .balance-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .mini-coin {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 10px rgba(0, 170, 255, 0.8));
+      cursor: pointer;
+    }
+    .balance-value {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 14px rgba(0, 140, 255, 0.45);
+    }
+    .rank-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .rank-btn span.arrow { color: rgba(255, 255, 255, 0.45); font-size: 16px; }
+
+    /* Центральная монета с 3D-перспективой */
+    .coin-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 0;
+      position: relative;
+      perspective: 900px;
+    }
+    .coin-btn {
+      width: min(72vw, 276px);
+      height: min(72vw, 276px);
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s cubic-bezier(0.2, 0.8, 0.2, 1);
+      transform-style: preserve-3d;
+      outline: none;
+    }
+    .coin-outer {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #c9f1ff 0%, #26a8ff 24%, #0066ff 55%, #7de2ff 82%, #0051d4 100%);
+      padding: 8px;
+      box-shadow:
+        0 0 50px rgba(0, 155, 255, 0.65),
+        0 0 110px rgba(0, 120, 255, 0.35),
+        inset 0 2px 8px rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .coin-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #5cc8ff 0%, #0b84ff 48%, #0052cc 88%, #003899 100%);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      box-shadow:
+        inset 0 10px 24px rgba(175, 236, 255, 0.55),
+        inset 0 -14px 26px rgba(0, 32, 110, 0.7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      position: relative;
+      overflow: hidden;
+    }
+    .coin-inner::before {
+      content: "";
+      position: absolute;
+      top: -18%;
+      left: -18%;
+      width: 75%;
+      height: 75%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 68%);
+      pointer-events: none;
+    }
+    .minin-pickaxe-svg {
+      width: 56%;
+      height: 56%;
+      filter: drop-shadow(0 6px 12px rgba(0, 28, 95, 0.5));
+      z-index: 2;
+    }
+    .coin-ticker {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0, 25, 85, 0.75);
+      z-index: 2;
+      margin-top: -4px;
+    }
+
+    .float-text {
+      position: fixed;
+      pointer-events: none;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 18px;
+      text-shadow: 0 0 14px rgba(0, 180, 255, 0.95);
+      z-index: 500;
+      transform: translate(-50%, -50%);
+      animation: floatUp 0.85s ease-out forwards;
+      white-space: nowrap;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -135px) scale(1.15); }
+    }
+
+    /* Нижний блок: молния + 2 вкладки */
+    .bottom-area { display: flex; flex-direction: column; margin-top: auto; }
+    .bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .energy-box { display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 4px 2px; flex-shrink: 0; }
+    .energy-bolt { font-size: 26px; filter: drop-shadow(0 0 8px rgba(255, 200, 0, 0.75)); }
+    .energy-text { display: flex; flex-direction: column; line-height: 1.1; }
+    .energy-main { font-size: 19px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+    .energy-sub { font-size: 11px; color: rgba(255, 255, 255, 0.6); font-weight: 600; }
+
+    .glass-dock {
+      flex: 1;
+      max-width: 210px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      padding: 8px 4px;
+    }
+    .dock-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.78);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      position: relative;
+      padding: 2px 0;
+    }
+    .dock-btn.active { color: #ffffff; }
+    .dock-btn + .dock-btn::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 18%;
+      height: 64%;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.24);
+    }
+    .dock-icon { font-size: 20px; line-height: 1.1; }
+    .dock-label { font-size: 11px; font-weight: 700; }
+
+    /* Красный бейдж уведомлений */
+    .notif-badge {
+      display: none;
+      position: absolute;
+      top: 0;
+      right: 14px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ff3b30;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 10px rgba(255, 59, 48, 0.85);
+    }
+    .notif-badge.show { display: inline-flex; }
+
+    /* Меню «Ещё» (Bento-сетка) */
+    .more-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .more-item {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(10, 22, 50, 0.72));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      padding: 15px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+    .more-item:active { transform: scale(0.96); border-color: rgba(110, 210, 255, 0.5); }
+    .more-item.featured {
+      grid-column: span 2;
+      flex-direction: row;
+      align-items: center;
+      background: linear-gradient(135deg, rgba(255, 105, 50, 0.24), rgba(20, 28, 62, 0.82));
+      border-color: rgba(255, 130, 85, 0.45);
+      padding: 16px;
+    }
+    .more-icon-wrap {
+      width: 44px; height: 44px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .ic-duel     { background: linear-gradient(135deg, #ff6b35, #ff2e63); box-shadow: 0 4px 14px rgba(255, 70, 80, 0.4); }
+    .ic-server   { background: linear-gradient(135deg, #1ea8ff, #0055ff); box-shadow: 0 4px 14px rgba(0, 120, 255, 0.4); }
+    .ic-robot    { background: linear-gradient(135deg, #9b5cff, #5a2eff); box-shadow: 0 4px 14px rgba(130, 70, 255, 0.4); }
+    .ic-stake    { background: linear-gradient(135deg, #22d68a, #0b8a55); box-shadow: 0 4px 14px rgba(34, 214, 138, 0.35); }
+    .ic-transfer { background: linear-gradient(135deg, #00d2ff, #0077ff); box-shadow: 0 4px 14px rgba(0, 180, 255, 0.35); }
+    .ic-checks   { background: linear-gradient(135deg, #ff5ea8, #b829ff); box-shadow: 0 4px 14px rgba(215, 65, 200, 0.35); }
+    .ic-promo    { background: linear-gradient(135deg, #ffd166, #f77f00); box-shadow: 0 4px 14px rgba(247, 150, 0, 0.35); }
+    .ic-friends  { background: linear-gradient(135deg, #ffb830, #ff7b00); box-shadow: 0 4px 14px rgba(255, 150, 0, 0.35); }
+    .ic-withdraw { background: linear-gradient(135deg, #38ef7d, #11998e); box-shadow: 0 4px 14px rgba(30, 200, 140, 0.35); }
+
+    .more-text { display: flex; flex-direction: column; gap: 3px; }
+    .more-title { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
+    .more-sub { font-size: 11px; color: rgba(255, 255, 255, 0.62); line-height: 1.3; }
+    .more-arrow { font-size: 20px; color: rgba(255, 255, 255, 0.45); margin-left: auto; }
+
+    .lock-badge {
+      display: none;
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 12px;
+      align-items: center;
+      justify-content: center;
+    }
+    .lock-badge.show { display: flex; }
+
+    /* Терминал */
+    .terminal {
+      background: rgba(2, 7, 18, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .terminal-title {
+      font-size: 10px; color: rgba(255, 255, 255, 0.45);
+      margin-bottom: 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 4px;
+    }
+    .log-scan { color: rgba(255, 255, 255, 0.58); }
+    .log-hit { color: #4ce88a; font-weight: 700; }
+    .log-sys { color: #6ce0ff; }
+
+    /* Внутренние страницы */
+    .sub-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff; padding: 8px 14px; border-radius: 12px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .section-title { font-size: 20px; font-weight: 800; color: #fff; }
+    .glass-card {
+      background: rgba(12, 24, 52, 0.65);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .glass-card.active { border-color: #4ce88a; box-shadow: 0 0 18px rgba(76, 232, 138, 0.2); }
+    .server-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; }
+    .server-desc { font-size: 12px; color: rgba(255, 255, 255, 0.72); font-style: italic; line-height: 1.4; }
+    .server-stats { font-size: 12px; color: #6ce0ff; font-weight: 600; }
+
+    .ctrl-btn {
+      flex: 1; padding: 11px 10px; border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .ctrl-btn.primary { background: linear-gradient(135deg, #1ea8ff, #0066ff); border-color: rgba(130, 215, 255, 0.6); }
+    .ctrl-btn.danger { background: rgba(235, 55, 55, 0.85); border-color: rgba(255, 120, 120, 0.6); }
+    .controls { display: flex; gap: 8px; }
+
+    .field-input, .modal input, .modal select {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(0, 10, 28, 0.75); color: #fff; font-size: 14px; outline: none;
+    }
+
+    /* Модальные окна */
+    .modal-bg {
+      display: none; position: fixed; inset: 0;
+      background: rgba(2, 6, 18, 0.82); backdrop-filter: blur(8px);
+      align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 380px; max-height: 85vh; overflow-y: auto;
+      background: rgba(12, 24, 52, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 20px; padding: 18px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .modal h3 { font-size: 17px; color: #fff; }
+    .modal-hint { font-size: 12px; color: rgba(255, 255, 255, 0.7); line-height: 1.4; }
+    .ref-box {
+      background: rgba(0, 10, 28, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px; padding: 10px;
+      font-size: 12px; color: #6ce0ff; word-break: break-all;
+    }
+
+    .user-list { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
+    .user-item {
+      background: rgba(0, 10, 28, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px; padding: 10px;
+      display: flex; flex-direction: column; gap: 6px; font-size: 12px;
+    }
+    .user-item.banned { border-color: #ff4d4f; opacity: 0.8; }
+    .user-top { display: flex; justify-content: space-between; font-weight: 700; }
+    .user-actions { display: flex; gap: 6px; }
+    .mini-btn {
+      flex: 1; padding: 7px 8px; border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .mini-btn.ban { background: rgba(235, 55, 55, 0.8); }
+    .mini-btn.unban { background: rgba(40, 180, 90, 0.8); }
+
+    #banScreen {
+      display: none; position: fixed; inset: 0;
+      background: #02050d; z-index: 999;
+      flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px; gap: 12px;
+    }
+    #banScreen.open { display: flex; }
+  </style>
+</head>
+<body>
+  <div id="banScreen">
+    <h2 style="color:#ff4d4f;">🚫 Доступ ограничен</h2>
+    <p id="banReason" style="color:rgba(255,255,255,0.7); font-size:14px;">Ваш аккаунт заблокирован администратором.</p>
+  </div>
+
+  <!-- ВКЛАДКА 1: ГЛАВНАЯ -->
+  <div class="tab-page active" id="pageMain">
+    <div class="top-pill" id="openScannerBtn">
+      <span class="status-dot" id="statusDot"></span>
+      <span>Процесс майнинга MININ</span>
+    </div>
+
+    <div class="duel-banner" id="duelBanner">
+      <span id="duelBannerInfo">⚔️ Дуэль с @friend</span>
+      <span id="duelBannerTimer">⏱ 00:30 • 0 кликов</span>
+    </div>
+
+    <div class="balance-block">
+      <div class="balance-row">
+        <svg class="mini-coin" id="secretAdminTrigger" viewBox="0 0 64 64" fill="none">
+          <defs>
+            <linearGradient id="mc1" x1="0" y1="0" x2="64" y2="64">
+              <stop offset="0%" stop-color="#a8ecff"/>
+              <stop offset="50%" stop-color="#1496ff"/>
+              <stop offset="100%" stop-color="#0055dd"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="30" fill="url(#mc1)" stroke="#d6f5ff" stroke-width="2.5"/>
+          <path d="M24 44l14-14M30 18h14v14l-5-5-11 11-4-4 11-11-5-5z" stroke="#ffffff" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>
+        </svg>
+        <div class="balance-value" id="balance">0.000000000</div>
+      </div>
+
+      <button class="rank-btn" id="openServersFromRank">
+        <span>🏆</span>
+        <span id="rankServerName">Newbie</span>
+        <span class="arrow">›</span>
+      </button>
+    </div>
+
+    <div class="coin-stage">
+      <button class="coin-btn" id="mineBtn" aria-label="Mine MININ">
+        <div class="coin-outer">
+          <div class="coin-inner">
+            <!-- Пиксельная кирка MININ -->
+            <svg class="minin-pickaxe-svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+              <!-- Рукоятка в шахматку -->
+              <rect x="2" y="13" width="1" height="1" fill="#f2f8ff"/>
+              <rect x="3" y="12" width="1" height="1" fill="#003899"/>
+              <rect x="4" y="11" width="1" height="1" fill="#f2f8ff"/>
+              <rect x="5" y="10" width="1" height="1" fill="#003899"/>
+              <rect x="6" y="9" width="1" height="1" fill="#f2f8ff"/>
+              <rect x="7" y="8" width="1" height="1" fill="#003899"/>
+              <rect x="8" y="7" width="1" height="1" fill="#f2f8ff"/>
+              <rect x="9" y="6" width="1" height="1" fill="#003899"/>
+              <rect x="10" y="5" width="1" height="1" fill="#f2f8ff"/>
+              <!-- Головка кирки -->
+              <rect x="5" y="2" width="6" height="1" fill="#ffffff"/>
+              <rect x="4" y="3" width="2" height="1" fill="#ffffff"/>
+              <rect x="9" y="3" width="3" height="1" fill="#ffffff"/>
+              <rect x="3" y="4" width="1" height="1" fill="#ffffff"/>
+              <rect x="10" y="4" width="3" height="1" fill="#ffffff"/>
+              <rect x="11" y="5" width="2" height="1" fill="#ffffff"/>
+              <rect x="11" y="6" width="2" height="2" fill="#ffffff"/>
+              <rect x="11" y="8" width="2" height="2" fill="#ffffff"/>
+              <rect x="11" y="10" width="1" height="1" fill="#ffffff"/>
+            </svg>
+            <div class="coin-ticker">MININ</div>
+          </div>
+        </div>
+      </button>
+    </div>
+
+    <div class="bottom-area">
+      <div class="bottom-row">
+        <div class="energy-box" id="toggleBtn" title="Нажми для паузы / запуска">
+          <span class="energy-bolt">⚡</span>
+          <div class="energy-text">
+            <span class="energy-main" id="hashValue">25.0</span>
+            <span class="energy-sub" id="hashSub">MH/s • ON</span>
+          </div>
+        </div>
+
+        <div class="glass-dock">
+          <button class="dock-btn active" id="navMain">
+            <span class="dock-icon">⛏</span>
+            <span class="dock-label">Главная</span>
+          </button>
+          <button class="dock-btn" id="navMore">
+            <span class="notif-badge" id="moreBadge">0</span>
+            <span class="dock-icon">☰</span>
+            <span class="dock-label">Ещё</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 2: ЕЩЁ (Bento-сетка) -->
+  <div class="tab-page" id="pageMore">
+    <div class="sub-header">
+      <button class="back-btn" id="backFromMore">← Главная</button>
+      <div class="section-title">Меню MININ</div>
+      <div style="width:82px;"></div>
+    </div>
+
+    <div class="more-grid">
+      <div class="more-item featured" id="menuDuels">
+        <span class="notif-badge" id="duelsBadge" style="top:12px; right:36px;">0</span>
+        <div class="more-icon-wrap ic-duel">⚔️</div>
+        <div class="more-text">
+          <div class="more-title">Соревнования</div>
+          <div class="more-sub">Брось другу вызов на ставку и время</div>
+        </div>
+        <span class="more-arrow">›</span>
+      </div>
+
+      <div class="more-item" id="menuChecks">
+        <div class="more-icon-wrap ic-checks">🧾</div>
+        <div class="more-text">
+          <div class="more-title">Чеки</div>
+          <div class="more-sub">Ссылки на раздачу MININ</div>
+        </div>
+      </div>
+
+      <div class="more-item" id="menuPromo">
+        <div class="more-icon-wrap ic-promo">🎟</div>
+        <div class="more-text">
+          <div class="more-title">Промокоды</div>
+          <div class="more-sub">Активировать бонус</div>
+        </div>
+      </div>
+
+      <div class="more-item" id="menuServers">
+        <span class="lock-badge" id="lockServers">🔒</span>
+        <div class="more-icon-wrap ic-server">🚀</div>
+        <div class="more-text">
+          <div class="more-title">Серверы</div>
+          <div class="more-sub">Прокачка железа</div>
+        </div>
+      </div>
+
+      <div class="more-item" id="menuRobot">
+        <span class="lock-badge" id="lockRobot">🔒</span>
+        <div class="more-icon-wrap ic-robot">🤖</div>
+        <div class="more-text">
+          <div class="more-title">Робот-майнер</div>
+          <div class="more-sub">Оффлайн-добыча</div>
+        </div>
+      </div>
+
+      <div class="more-item" id="menuStaking">
+        <span class="lock-badge" id="lockStaking">🔒</span>
+        <div class="more-icon-wrap ic-stake">🏦</div>
+        <div class="more-text">
+          <div class="more-title">Стейкинг</div>
+          <div class="more-sub">MININ Stakers</div>
+        </div>
+      </div>
+
+      <div class="more-item" id="menuTransfer">
+        <div class="more-icon-wrap ic-transfer">🔁</div>
+        <div class="more-text">
+          <div class="more-title">Переводы</div>
+          <div class="more-sub">Отправить другу</div>
+        </div>
+      </div>
+
+      <div class="more-item" id="menuFriends">
+        <div class="more-icon-wrap ic-friends">🧸</div>
+        <div class="more-text">
+          <div class="more-title">Друзья</div>
+          <div class="more-sub">+0.1 MININ за друга</div>
+        </div>
+      </div>
+
+      <div class="more-item" id="menuWithdraw">
+        <div class="more-icon-wrap ic-withdraw">💸</div>
+        <div class="more-text">
+          <div class="more-title">Вывод MININ</div>
+          <div class="more-sub">На TON-кошелёк</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 3: СОРЕВНОВАНИЯ -->
+  <div class="tab-page" id="pageDuels">
+    <div class="sub-header">
+      <button class="back-btn" id="backFromDuels">← Ещё</button>
+      <div class="section-title">⚔️ Соревнования</div>
+      <div style="width:68px;"></div>
+    </div>
+
+    <div class="glass-card" style="margin-bottom:12px;">
+      <div style="font-weight:700; font-size:15px;">Бросить вызов другу</div>
+      <div class="modal-hint" id="duelBalHint" style="color:#6ce0ff; font-weight:700;">Доступно: 0.000000 MININ</div>
+      <input type="text" class="field-input" id="duelTargetInput" placeholder="ID или @username друга" />
+      <input type="number" class="field-input" id="duelBetInput" step="0.01" placeholder="Ставка (мин. 0.01 MININ)" />
+      <div class="controls">
+        <input type="number" class="field-input" id="duelTimeInput" min="1" placeholder="Время (напр. 30)" style="flex:1.4;" />
+        <select class="field-input" id="duelUnitSelect" style="flex:1;">
+          <option value="sec">Секунд</option>
+          <option value="min">Минут</option>
+        </select>
+      </div>
+      <button class="ctrl-btn primary" id="createDuelBtn">⚔️ Отправить вызов</button>
+    </div>
+
+    <div class="controls" style="margin-bottom:10px; align-items:center;">
+      <div style="font-weight:700; font-size:14px; flex:1;">Мои дуэли</div>
+      <button class="back-btn" id="refreshDuelsBtn">🔄 Обновить</button>
+    </div>
+    <div id="duelsList" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="modal-hint">Загрузка дуэлей...</div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 4: ПЕРЕВОДЫ -->
+  <div class="tab-page" id="pageTransfer">
+    <div class="sub-header">
+      <button class="back-btn" id="backFromTransfer">← Ещё</button>
+      <div class="section-title">🔁 Переводы</div>
+      <div style="width:68px;"></div>
+    </div>
+    <div class="glass-card">
+      <div class="modal-hint">Мгновенный перевод любому игроку по Telegram ID или @username (мин. 0.01 MININ). Получателю придёт уведомление в Telegram.</div>
+      <div class="modal-hint" id="transferBalHint" style="color:#6ce0ff; font-weight:700;">Доступно: 0.000000 MININ</div>
+      <input type="text" class="field-input" id="transferTargetInput" placeholder="ID или @username получателя" />
+      <input type="number" class="field-input" id="transferAmountInput" step="0.01" placeholder="Сумма (MININ)" />
+      <button class="ctrl-btn primary" id="sendTransferBtn">🚀 Отправить MININ</button>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 5: СЕРВЕРЫ -->
+  <div class="tab-page" id="pageServers">
+    <div class="sub-header">
+      <button class="back-btn" id="backFromServers">← Ещё</button>
+      <div class="section-title">🚀 Серверы</div>
+      <div style="width:68px;"></div>
+    </div>
+    <div class="modal-hint" style="margin-bottom:12px;">Улучшай железо, чтобы добывать больше MININ в секунду.</div>
+    <div id="serverList" style="display:flex; flex-direction:column; gap:12px;"></div>
+  </div>
+
+  <!-- ВКЛАДКА 6: СТЕЙКИНГ -->
+  <div class="tab-page" id="pageStaking">
+    <div class="sub-header">
+      <button class="back-btn" id="backFromStaking">← Ещё</button>
+      <div class="section-title">🏦 Стейкинг</div>
+      <div style="width:68px;"></div>
+    </div>
+
+    <div class="glass-card" style="margin-bottom:12px;">
+      <div style="font-weight:700; font-size:15px;">MININ Stakers</div>
+      <div class="modal-hint">Передай MININ команде на выбранный срок — по истечении времени монеты вернутся на баланс с процентом.</div>
+      <div class="modal-hint" id="stakeBalHint" style="color:#6ce0ff; font-weight:700;">Доступно: 0.000000 MININ</div>
+      <select class="field-input" id="stakePlanSelect">
+        <option value="1h">1 час — +2%</option>
+        <option value="24h">24 часа — +10%</option>
+        <option value="3d">3 дня — +35%</option>
+        <option value="7d">7 дней — +85%</option>
+      </select>
+      <input type="number" class="field-input" id="stakeAmountInput" step="0.1" placeholder="Сумма вклада (мин. 0.1 MININ)" />
+      <button class="ctrl-btn primary" id="createStakeBtn">🏦 Передать MININ Stakers</button>
+    </div>
+
+    <div class="controls" style="margin-bottom:10px; align-items:center;">
+      <div style="font-weight:700; font-size:14px; flex:1;">Мои вклады</div>
+      <button class="back-btn" id="refreshStakesBtn">🔄 Обновить</button>
+    </div>
+    <div id="stakesList" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="modal-hint">Загрузка...</div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 7: РОБОТ-МАЙНЕР -->
+  <div class="tab-page" id="pageRobot">
+    <div class="sub-header">
+      <button class="back-btn" id="backFromRobot">← Ещё</button>
+      <div class="section-title">🤖 Робот-майнер</div>
+      <div style="width:68px;"></div>
+    </div>
+
+    <div class="glass-card" id="robotCard">
+      <div class="server-head">
+        <span>🤖 Автономный майнер</span>
+        <span id="robotStatusBadge" style="color:#ffd166;">Не куплен</span>
+      </div>
+      <div class="server-desc">
+        Работает на облачном сервере, пока ты вне Mini App. Автоматически начисляет добытые MININ при следующем входе (до 12 часов оффлайн-работы подряд).
+      </div>
+      <div class="server-stats">Скорость зависит от уровня твоего текущего сервера</div>
+      <button class="ctrl-btn primary" id="buyRobotBtn">Купить за 5.00 MININ</button>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 8: ЧЕКИ -->
+  <div class="tab-page" id="pageChecks">
+    <div class="sub-header">
+      <button class="back-btn" id="backFromChecks">← Ещё</button>
+      <div class="section-title">🧾 Чеки</div>
+      <div style="width:68px;"></div>
+    </div>
+
+    <div class="glass-card" style="margin-bottom:12px;">
+      <div style="font-weight:700; font-size:15px;">Создать чек на раздачу</div>
+      <div class="modal-hint" id="checkBalHint" style="color:#6ce0ff; font-weight:700;">Доступно: 0.000000 MININ</div>
+      <input type="number" class="field-input" id="checkAmountInput" step="0.01" placeholder="Сумма на 1 активацию (мин. 0.01)" />
+      <input type="number" class="field-input" id="checkMaxUsesInput" min="1" max="1000" placeholder="Кол-во активаций (напр. 5)" />
+      <button class="ctrl-btn primary" id="createCheckBtn">🧾 Создать чек</button>
+    </div>
+
+    <div class="glass-card" style="margin-bottom:12px;">
+      <div style="font-weight:700; font-size:14px;">Активировать чек вручную</div>
+      <div class="controls">
+        <input type="text" class="field-input" id="claimCheckInput" placeholder="Код чека или ссылка" style="flex:1.6;" />
+        <button class="ctrl-btn primary" id="claimCheckBtn" style="flex:1;">Забрать</button>
+      </div>
+    </div>
+
+    <div class="controls" style="margin-bottom:10px; align-items:center;">
+      <div style="font-weight:700; font-size:14px; flex:1;">Мои чеки</div>
+      <button class="back-btn" id="refreshChecksBtn">🔄 Обновить</button>
+    </div>
+    <div id="checksList" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="modal-hint">Загрузка...</div>
+    </div>
+  </div>
+
+  <!-- Окно «Промокоды» -->
+  <div class="modal-bg" id="promoModal">
+    <div class="modal">
+      <h3>🎟 Активация промокода</h3>
+      <div class="modal-hint">Введите промокод, чтобы получить бонусные MININ на баланс.</div>
+      <input type="text" id="promoCodeInput" placeholder="Например: MININ2026" style="text-transform:uppercase;" />
+      <div class="controls">
+        <button class="ctrl-btn" id="closePromo">Отмена</button>
+        <button class="ctrl-btn primary" id="redeemPromoBtn">Активировать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Окно «Процесс майнинга» -->
+  <div class="modal-bg" id="scannerModal">
+    <div class="modal">
+      <h3>⚡ Процесс майнинга MININ</h3>
+      <div class="terminal" id="terminal">
+        <div class="terminal-title">LIVE MININ POOL SCANNER</div>
+      </div>
+      <button class="ctrl-btn primary" id="closeScanner">Свернуть</button>
+    </div>
+  </div>
+
+  <!-- Окно рефералов -->
+  <div class="modal-bg" id="refModal">
+    <div class="modal">
+      <h3>🧸 Приглашай друзей</h3>
+      <div class="modal-hint">Получай <b>+0.1 MININ</b> за каждого нового друга, который запустит майнер по твоей ссылке.</div>
+      <div class="modal-hint" id="refStats" style="color:#4ce88a; font-weight:700;">Приглашено: 0 чел. • Заработано: 0.0 MININ</div>
+      <div class="ref-box" id="refLinkBox">https://t.me/...</div>
+      <div class="controls">
+        <button class="ctrl-btn" id="copyRefBtn">📋 Копировать</button>
+        <button class="ctrl-btn primary" id="shareRefBtn">📤 Поделиться</button>
+      </div>
+      <button class="ctrl-btn" id="closeRef">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Окно вывода + Статус заявок -->
+  <div class="modal-bg" id="withdrawModal">
+    <div class="modal">
+      <h3>💸 Вывод MININ</h3>
+      <div class="modal-hint" id="withdrawHint">Минимальный вывод: 10 MININ</div>
+      <input type="text" id="walletInput" placeholder="TON-кошелек (UQ... или EQ...)" />
+      <input type="number" id="amountInput" step="0.01" placeholder="Сумма вывода (MININ)" />
+      <div class="controls">
+        <button class="ctrl-btn" id="closeWithdraw">Отмена</button>
+        <button class="ctrl-btn primary" id="sendWithdraw">Отправить</button>
+      </div>
+      <div style="border-top:1px solid rgba(255,255,255,0.12); padding-top:10px; margin-top:4px;">
+        <div style="font-size:13px; font-weight:700; margin-bottom:6px;">Мои заявки</div>
+        <div class="user-list" id="withdrawHistoryList" style="max-height:150px;">
+          <div class="modal-hint">Загрузка...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Окно ввода пароля -->
+  <div class="modal-bg" id="passwordModal">
+    <div class="modal">
+      <h3>🔐 Вход в админ-панель</h3>
+      <input type="password" id="adminPassInput" placeholder="Введите пароль" />
+      <div class="controls">
+        <button class="ctrl-btn" id="closePass">Отмена</button>
+        <button class="ctrl-btn primary" id="submitPass">Войти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Админ-панель -->
+  <div class="modal-bg" id="adminModal">
+    <div class="modal">
+      <h3>🛠 Админ-панель MININ</h3>
+      <div class="controls">
+        <button class="ctrl-btn primary" id="tabSelf">Мой баланс</button>
+        <button class="ctrl-btn" id="tabUsers">👥 Игроки</button>
+      </div>
+
+      <div id="adminSelfSection" style="display:flex; flex-direction:column; gap:8px;">
+        <input type="number" id="adminBalanceInput" step="0.1" placeholder="Новый баланс (например: 15.5)" />
+        <button class="ctrl-btn primary" id="adminSetBalance">Установить баланс</button>
+        <button class="ctrl-btn" id="adminAdd10">+10 MININ (для теста)</button>
+        <button class="ctrl-btn danger" id="adminReset">Обнулить баланс</button>
+      </div>
+
+      <div id="adminUsersSection" style="display:none; flex-direction:column; gap:8px;">
+        <button class="ctrl-btn" id="refreshUsersBtn">🔄 Обновить список</button>
+        <div class="user-list" id="userList">
+          <div class="modal-hint">Нажмите «Обновить список»...</div>
+        </div>
+      </div>
+
+      <button class="ctrl-btn" id="closeAdmin">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Окно редактирования игрока -->
+  <div class="modal-bg" id="editUserModal">
+    <div class="modal">
+      <h3 id="editUserTitle">Редактировать игрока</h3>
+      <div class="modal-hint">Баланс (MININ):</div>
+      <input type="number" id="editUserBalanceInput" step="0.01" placeholder="Новый баланс MININ" />
+      <div class="modal-hint">Уровень сервера:</div>
+      <select id="editUserServerInput">
+        <option value="1">Lv.1 — Newbie</option>
+        <option value="2">Lv.2 — Newbie 2.0</option>
+        <option value="3">Lv.3 — Балконная ферма</option>
+        <option value="4">Lv.4 — Квантовый тостер</option>
+      </select>
+      <div class="modal-hint">Робот-майнер (оффлайн-добыча):</div>
+      <select id="editUserRobotInput">
+        <option value="false">❌ Нет</option>
+        <option value="true">🤖 Да (Активен)</option>
+      </select>
+      <div class="controls">
+        <button class="ctrl-btn" id="closeEditUser">Отмена</button>
+        <button class="ctrl-btn primary" id="saveEditUser">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // НАСТРОЙКИ MININ
+    // ==========================================
+    const SCRIPT_URL = "ВСТАВЬ_СЮДА_ССЫЛКУ_GOOGLE_APPS_SCRIPT_ДЛЯ_MININ";
+    const BOT_USERNAME = "ИМЯ_БОТА_MININ_БЕЗ_СОБАКИ";
+    const ADMIN_PASSWORD = "1234";
+
+    const SERVERS_TAB_OPEN = false;
+    const STAKING_OPEN = false;
+    const ROBOT_MINER_OPEN = false;
+
+    const ROBOT_PRICE = 5.0;
+    const MIN_WITHDRAW = 10;
+    const REF_BONUS = 0.1;
+
+    const ADMIN_IDS = ["6984423889", "local_test"];
+    const WHITELIST_IDS = ["6984423889", "local_test"];
+
+    const SERVERS = [
+      {
+        level: 1, name: "Newbie",
+        desc: "Старый ноутбук из 2012-го, который греется от открытого блокнота. Главное — не чихать рядом.",
+        price: 0, hashMin: 23, hashMax: 27,
+        clickReward: 0.000000002, minAuto: 0.000010, maxAuto: 0.000040
+      },
+      {
+        level: 2, name: "Newbie 2.0",
+        desc: "Тот же ноутбук, но на подставке из учебников и с обдувом от настольного вентилятора. Копает в 2 раза бодрее!",
+        price: 2.50, hashMin: 48, hashMax: 56,
+        clickReward: 0.000005, minAuto: 0.000020, maxAuto: 0.000080
+      },
+      {
+        level: 3, name: "Балконная ферма",
+        desc: "Три б/у видеокарты на деревянной табуретке. Соседи думают, что у тебя дома взлетает Боинг, зато зимой батареи можно не включать.",
+        price: 0, comingSoon: true, hashMin: 110, hashMax: 130,
+        clickReward: 0.00001, minAuto: 0.000040, maxAuto: 0.000160
+      },
+      {
+        level: 4, name: "Квантовый тостер",
+        desc: "Секретная разработка из гаража. Питается напрямую от городской подстанции и поджаривает хлеб параллельно с майнингом.",
+        price: 0, comingSoon: true, hashMin: 280, hashMax: 320,
+        clickReward: 0.00005, minAuto: 0.000080, maxAuto: 0.000320
+      }
+    ];
+
+    const SCAN_SPEED_MS = 180;
+
+    const tg = window.Telegram?.WebApp;
+    let tgUser = { id: "local_test", username: "@guest" };
+    let startParam = "";
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor("#02050d");
+      startParam = tg.initDataUnsafe?.start_param || "";
+      if (tg.initDataUnsafe?.user) {
+        const u = tg.initDataUnsafe.user;
+        tgUser.id = String(u.id);
+        tgUser.username = u.username ? `@${u.username}` : (u.first_name || "User");
+      }
+    }
+
+    let balance = parseFloat(localStorage.getItem("minin_balance") || "0");
+    let serverLevel = parseInt(localStorage.getItem("minin_server_level") || "1");
+    let hasRobot = localStorage.getItem("minin_has_robot") === "true";
+    let pendingEarned = 0;
+    let refCount = 0;
+    let isMining = true;
+    let scanCount = 0;
+    let targetHit = randomTarget();
+    let editingUserId = null;
+
+    let activeDuel = null;
+    let serverTimeOffset = 0;
+
+    const balanceEl = document.getElementById("balance");
+    const rankServerName = document.getElementById("rankServerName");
+    const terminalEl = document.getElementById("terminal");
+    const mineBtn = document.getElementById("mineBtn");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const statusDot = document.getElementById("statusDot");
+    const hashValueEl = document.getElementById("hashValue");
+    const hashSubEl = document.getElementById("hashSub");
+    const duelBanner = document.getElementById("duelBanner");
+    const duelBannerInfo = document.getElementById("duelBannerInfo");
+    const duelBannerTimer = document.getElementById("duelBannerTimer");
+
+    function updateMenuLocks() {
+      document.getElementById("lockServers").classList.toggle("show", !SERVERS_TAB_OPEN);
+      document.getElementById("lockRobot").classList.toggle("show", !ROBOT_MINER_OPEN);
+      document.getElementById("lockStaking").classList.toggle("show", !STAKING_OPEN);
+    }
+
+    function updateDuelBadges(count) {
+      const b1 = document.getElementById("moreBadge");
+      const b2 = document.getElementById("duelsBadge");
+      if (count > 0) {
+        b1.textContent = count; b2.textContent = count;
+        b1.classList.add("show"); b2.classList.add("show");
+      } else {
+        b1.classList.remove("show"); b2.classList.remove("show");
+      }
+    }
+
+    function formatAmount(val) {
+      return val.toFixed(9).replace(/0+$/, "").replace(/\.$/, "");
+    }
+
+    function getCurrentServer() {
+      return SERVERS.find(s => s.level === serverLevel) || SERVERS[0];
+    }
+
+    function updateServerUI() {
+      rankServerName.textContent = getCurrentServer().name;
+      localStorage.setItem("minin_server_level", String(serverLevel));
+    }
+
+    function showNotice(text) {
+      if (tg?.showAlert) tg.showAlert(text);
+      else alert(text);
+    }
+
+    async function apiCall(payload) {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    function randomTarget() {
+      const options = [4, 5, 6, 7, 8, 9];
+      return options[Math.floor(Math.random() * options.length)];
+    }
+
+    function randomReward() {
+      const srv = getCurrentServer();
+      return srv.minAuto + Math.random() * (srv.maxAuto - srv.minAuto);
+    }
+
+    function generateFakeAddress() {
+      const prefix = Math.random() > 0.5 ? "UQ" : "EQ";
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+      let body = "";
+      for (let i = 0; i < 46; i++) body += chars.charAt(Math.floor(Math.random() * chars.length));
+      return prefix + body;
+    }
+
+    function addLog(text, className) {
+      const line = document.createElement("div");
+      line.className = className;
+      line.textContent = text;
+      terminalEl.appendChild(line);
+      while (terminalEl.children.length > 35) terminalEl.removeChild(terminalEl.children[1]);
+      terminalEl.scrollTop = terminalEl.scrollHeight;
+    }
+
+    function updateBalanceUI() {
+      balanceEl.textContent = balance.toFixed(9);
+      localStorage.setItem("minin_balance", balance.toFixed(9));
+    }
+
+    async function triggerAutoBan(reason) {
+      isMining = false;
+      document.getElementById("banReason").textContent = "Аккаунт заблокирован автоматически: " + reason;
+      document.getElementById("banScreen").classList.add("open");
+      if (SCRIPT_URL.startsWith("http")) {
+        try {
+          await apiCall({
+            action: "autoban",
+            userId: tgUser.id,
+            username: tgUser.username,
+            reason: reason
+          });
+        } catch (e) {}
+      }
+    }
+
+    async function syncWithServer() {
+      if (!SCRIPT_URL.startsWith("http")) return;
+      const toSend = pendingEarned;
+      pendingEarned = 0;
+      try {
+        const data = await apiCall({
+          action: "sync",
+          userId: tgUser.id,
+          username: tgUser.username,
+          earned: toSend,
+          startParam: startParam
+        });
+        if (data.ok) {
+          if (data.banned) {
+            isMining = false;
+            document.getElementById("banScreen").classList.add("open");
+            return;
+          }
+          balance = (parseFloat(data.balance) || 0) + pendingEarned;
+          refCount = parseInt(data.refCount) || 0;
+          if (data.serverLevel) {
+            serverLevel = parseInt(data.serverLevel);
+            updateServerUI();
+          }
+          if (data.hasRobot !== undefined) {
+            hasRobot = Boolean(data.hasRobot);
+            localStorage.setItem("minin_has_robot", String(hasRobot));
+          }
+          if (data.offlineEarned && parseFloat(data.offlineEarned) > 0) {
+            const off = parseFloat(data.offlineEarned);
+            addLog(`[ROBOT] Оффлайн-добыча: +${off.toFixed(6)} MININ`, "log-hit");
+            showNotice(`🤖 Пока тебя не было, Робот-майнер добыл +${off.toFixed(6)} MININ!`);
+          }
+          updateBalanceUI();
+        } else {
+          pendingEarned += toSend;
+        }
+      } catch (e) {
+        pendingEarned += toSend;
+      }
+    }
+
+    // === ОКНО «ПРОЦЕСС МАЙНИНГА» ===
+    const scannerModal = document.getElementById("scannerModal");
+    document.getElementById("openScannerBtn").addEventListener("click", () => {
+      scannerModal.classList.add("open");
+      terminalEl.scrollTop = terminalEl.scrollHeight;
+    });
+    document.getElementById("closeScanner").addEventListener("click", () => scannerModal.classList.remove("open"));
+
+    // === НАВИГАЦИЯ ===
+    const pages = {
+      main: document.getElementById("pageMain"),
+      more: document.getElementById("pageMore"),
+      duels: document.getElementById("pageDuels"),
+      transfer: document.getElementById("pageTransfer"),
+      servers: document.getElementById("pageServers"),
+      staking: document.getElementById("pageStaking"),
+      robot: document.getElementById("pageRobot"),
+      checks: document.getElementById("pageChecks")
+    };
+
+    function openPage(name) {
+      Object.values(pages).forEach(p => p.classList.remove("active"));
+      pages[name].classList.add("active");
+    }
+
+    function tryOpenServers() {
+      const isAdmin = ADMIN_IDS.includes(tgUser.id);
+      if (!SERVERS_TAB_OPEN && !isAdmin) {
+        return showNotice("🔒 Вкладка «Серверы» откроется только в 17:00.");
+      }
+      renderServers();
+      openPage("servers");
+    }
+
+    document.getElementById("navMain").addEventListener("click", () => openPage("main"));
+    document.getElementById("navMore").addEventListener("click", () => { updateMenuLocks(); openPage("more"); });
+    document.getElementById("backFromMore").addEventListener("click", () => openPage("main"));
+    document.getElementById("backFromDuels").addEventListener("click", () => openPage("more"));
+    document.getElementById("backFromTransfer").addEventListener("click", () => openPage("more"));
+    document.getElementById("backFromServers").addEventListener("click", () => openPage("more"));
+    document.getElementById("backFromStaking").addEventListener("click", () => openPage("more"));
+    document.getElementById("backFromRobot").addEventListener("click", () => openPage("more"));
+    document.getElementById("backFromChecks").addEventListener("click", () => openPage("more"));
+    document.getElementById("openServersFromRank").addEventListener("click", tryOpenServers);
+
+    document.getElementById("menuDuels").addEventListener("click", () => {
+      document.getElementById("duelBalHint").textContent = `Доступно: ${balance.toFixed(6)} MININ`;
+      openPage("duels");
+      loadDuels();
+    });
+    document.getElementById("menuChecks").addEventListener("click", () => {
+      document.getElementById("checkBalHint").textContent = `Доступно: ${balance.toFixed(6)} MININ`;
+      openPage("checks");
+      loadChecks();
+    });
+    document.getElementById("menuPromo").addEventListener("click", () => {
+      document.getElementById("promoCodeInput").value = "";
+      document.getElementById("promoModal").classList.add("open");
+    });
+    document.getElementById("menuStaking").addEventListener("click", () => {
+      const isAdmin = ADMIN_IDS.includes(tgUser.id);
+      if (!STAKING_OPEN && !isAdmin) {
+        return showNotice("🔒 Раздел «Стейкинг» пока доступен только команде MININ Stakers.");
+      }
+      document.getElementById("stakeBalHint").textContent = `Доступно: ${balance.toFixed(6)} MININ`;
+      openPage("staking");
+      loadStakes();
+    });
+    document.getElementById("menuRobot").addEventListener("click", () => {
+      const isAdmin = ADMIN_IDS.includes(tgUser.id);
+      if (!ROBOT_MINER_OPEN && !isAdmin) {
+        return showNotice("🔒 «Робот-майнер» скоро станет доступен для всех игроков!");
+      }
+      renderRobotUI();
+      openPage("robot");
+    });
+    document.getElementById("menuServers").addEventListener("click", tryOpenServers);
+    document.getElementById("menuTransfer").addEventListener("click", () => {
+      document.getElementById("transferBalHint").textContent = `Доступно: ${balance.toFixed(6)} MININ`;
+      openPage("transfer");
+    });
+    document.getElementById("menuFriends").addEventListener("click", () => {
+      document.getElementById("refLinkBox").textContent = getRefLink();
+      const totalBonus = (refCount * REF_BONUS).toFixed(1);
+      document.getElementById("refStats").textContent = `Приглашено: ${refCount} чел. • Заработано: ${totalBonus} MININ`;
+      refModal.classList.add("open");
+    });
+    document.getElementById("menuWithdraw").addEventListener("click", () => {
+      document.getElementById("withdrawHint").textContent = `Доступно: ${balance.toFixed(6)} MININ (мин. ${MIN_WITHDRAW} MININ)`;
+      withdrawModal.classList.add("open");
+      loadWithdrawHistory();
+    });
+
+    // === ПРОМОКОДЫ ===
+    const promoModal = document.getElementById("promoModal");
+    document.getElementById("closePromo").addEventListener("click", () => promoModal.classList.remove("open"));
+    document.getElementById("redeemPromoBtn").addEventListener("click", async () => {
+      const code = document.getElementById("promoCodeInput").value.trim().toUpperCase();
+      if (!code) return showNotice("Введите промокод.");
+      if (!SCRIPT_URL.startsWith("http")) return showNotice("Не настроен SCRIPT_URL.");
+
+      const btn = document.getElementById("redeemPromoBtn");
+      btn.disabled = true; btn.textContent = "Проверка...";
+      try {
+        const res = await apiCall({ action: "promo_redeem", userId: tgUser.id, code: code });
+        if (res.ok) {
+          balance = (parseFloat(res.balance) || 0) + pendingEarned;
+          updateBalanceUI();
+          promoModal.classList.remove("open");
+          showNotice(`🎉 Промокод активирован! Начислено +${res.reward} MININ!`);
+        } else {
+          showNotice("Ошибка: " + (res.error || "неверный промокод"));
+        }
+      } catch (e) {
+        showNotice("Ошибка сети.");
+      } finally {
+        btn.disabled = false; btn.textContent = "Активировать";
+      }
+    });
+
+    // === ЧЕКИ ===
+    function getCheckLink(checkId) {
+      return `https://t.me/${BOT_USERNAME}?startapp=${checkId}`;
+    }
+
+    async function claimCheckByCode(rawCode, isAuto = false) {
+      if (!SCRIPT_URL.startsWith("http")) return;
+      try {
+        const res = await apiCall({ action: "check_claim", userId: tgUser.id, checkId: rawCode });
+        if (res.ok) {
+          balance = (parseFloat(res.balance) || 0) + pendingEarned;
+          updateBalanceUI();
+          showNotice(`🧾 Чек активирован! Вы получили +${res.amount} MININ от ${res.creatorName}!`);
+        } else if (!isAuto) {
+          showNotice("Ошибка: " + (res.error || "не удалось активировать чек"));
+        }
+      } catch (e) {
+        if (!isAuto) showNotice("Ошибка сети.");
+      }
+    }
+
+    async function loadChecks() {
+      const listEl = document.getElementById("checksList");
+      if (!SCRIPT_URL.startsWith("http")) {
+        listEl.innerHTML = '<div class="modal-hint">Настройте SCRIPT_URL для работы чеков.</div>';
+        return;
+      }
+      listEl.innerHTML = '<div class="modal-hint">Загрузка...</div>';
+      try {
+        const res = await apiCall({ action: "check_list", userId: tgUser.id });
+        if (!res.ok) { listEl.innerHTML = `<div class="modal-hint">Ошибка: ${res.error}</div>`; return; }
+        if (!res.checks.length) {
+          listEl.innerHTML = '<div class="modal-hint">Вы ещё не создавали чеки.</div>';
+          return;
+        }
+        listEl.innerHTML = "";
+        res.checks.forEach(c => {
+          const link = getCheckLink(c.checkId);
+          const done = c.claimedCount >= c.maxUses;
+          const card = document.createElement("div");
+          card.className = "glass-card" + (!done ? " active" : "");
+          card.innerHTML = `
+            <div class="server-head">
+              <span>🧾 ${c.amountPerUse} MININ × ${c.maxUses}</span>
+              <span style="color:${done ? '#8b949e' : '#4ce88a'};">${c.claimedCount} / ${c.maxUses}</span>
+            </div>
+            <div class="ref-box">${link}</div>
+            <div class="controls">
+              <button class="ctrl-btn" data-copy-chk="${link}">📋 Копировать</button>
+              <button class="ctrl-btn primary" data-share-chk="${link}" data-amt="${c.amountPerUse}">📤 Поделиться</button>
+            </div>
+          `;
+          listEl.appendChild(card);
+        });
+
+        listEl.querySelectorAll("[data-copy-chk]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            try { await navigator.clipboard.writeText(btn.dataset.copyChk); showNotice("Ссылка на чек скопирована!"); }
+            catch (e) { showNotice("Скопируйте ссылку вручную."); }
+          });
+        });
+
+        listEl.querySelectorAll("[data-share-chk]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const txt = encodeURIComponent(`🧾 Забирай чек на ${btn.dataset.amt} MININ в MININ Cloud Miner!`);
+            const url = encodeURIComponent(btn.dataset.shareChk);
+            const tgShare = `https://t.me/share/url?url=${url}&text=${txt}`;
+            if (tg?.openTelegramLink) tg.openTelegramLink(tgShare);
+            else window.open(tgShare, "_blank");
+          });
+        });
+      } catch (e) {
+        listEl.innerHTML = '<div class="modal-hint">Ошибка загрузки чеков.</div>';
+      }
+    }
+
+    document.getElementById("refreshChecksBtn").addEventListener("click", loadChecks);
+
+    document.getElementById("createCheckBtn").addEventListener("click", async () => {
+      const amountPerUse = parseFloat(document.getElementById("checkAmountInput").value);
+      const maxUses = parseInt(document.getElementById("checkMaxUsesInput").value);
+      const btn = document.getElementById("createCheckBtn");
+
+      if (isNaN(amountPerUse) || amountPerUse < 0.01) return showNotice("Мин. сумма на 1 активацию: 0.01 MININ.");
+      if (isNaN(maxUses) || maxUses < 1 || maxUses > 1000) return showNotice("Кол-во активаций: от 1 до 1000.");
+      if (amountPerUse * maxUses > balance) return showNotice(`Недостаточно MININ! Нужно ${(amountPerUse * maxUses).toFixed(4)} MININ.`);
+      if (!SCRIPT_URL.startsWith("http")) return showNotice("Не настроен SCRIPT_URL.");
+
+      btn.disabled = true; btn.textContent = "Создание...";
+      const toSend = pendingEarned; pendingEarned = 0;
+
+      try {
+        const res = await apiCall({
+          action: "check_create",
+          userId: tgUser.id,
+          amountPerUse: amountPerUse,
+          maxUses: maxUses,
+          earned: toSend
+        });
+        if (res.ok) {
+          balance = (parseFloat(res.balance) || 0) + pendingEarned;
+          updateBalanceUI();
+          document.getElementById("checkBalHint").textContent = `Доступно: ${balance.toFixed(6)} MININ`;
+          document.getElementById("checkAmountInput").value = "";
+          document.getElementById("checkMaxUsesInput").value = "";
+          showNotice("🧾 Чек создан! Ссылка появилась в списке ниже.");
+          loadChecks();
+        } else {
+          pendingEarned += toSend;
+          showNotice("Ошибка: " + (res.error || "не удалось создать чек"));
+        }
+      } catch (e) {
+        pendingEarned += toSend;
+        showNotice("Ошибка сети.");
+      } finally {
+        btn.disabled = false; btn.textContent = "🧾 Создать чек";
+      }
+    });
+
+    document.getElementById("claimCheckBtn").addEventListener("click", async () => {
+      const code = document.getElementById("claimCheckInput").value.trim();
+      if (!code) return showNotice("Вставьте код чека или ссылку.");
+      const btn = document.getElementById("claimCheckBtn");
+      btn.disabled = true;
+      await claimCheckByCode(code, false);
+      document.getElementById("claimCheckInput").value = "";
+      btn.disabled = false;
+    });
+
+    // === РОБОТ-МАЙНЕР ===
+    function renderRobotUI() {
+      const badge = document.getElementById("robotStatusBadge");
+      const btn = document.getElementById("buyRobotBtn");
+      const card = document.getElementById("robotCard");
+      if (hasRobot) {
+        badge.textContent = "✅ Активен"; badge.style.color = "#4ce88a";
+        card.classList.add("active");
+        btn.textContent = "✅ Робот работает"; btn.disabled = true;
+      } else {
+        badge.textContent = "Не куплен"; badge.style.color = "#ffd166";
+        card.classList.remove("active");
+        btn.textContent = `Купить за ${ROBOT_PRICE.toFixed(2)} MININ`; btn.disabled = false;
+      }
+    }
+
+    document.getElementById("buyRobotBtn").addEventListener("click", async () => {
+      if (hasRobot) return;
+      if (balance < ROBOT_PRICE) return showNotice(`Недостаточно MININ! Нужно ${ROBOT_PRICE.toFixed(2)} MININ.`);
+      if (!SCRIPT_URL.startsWith("http")) return showNotice("Не настроен SCRIPT_URL.");
+
+      const btn = document.getElementById("buyRobotBtn");
+      btn.disabled = true; btn.textContent = "Покупка...";
+      const toSend = pendingEarned; pendingEarned = 0;
+
+      try {
+        const res = await apiCall({ action: "buy_robot", userId: tgUser.id, earned: toSend });
+        if (res.ok) {
+          balance = (parseFloat(res.balance) || 0) + pendingEarned;
+          hasRobot = true;
+          localStorage.setItem("minin_has_robot", "true");
+          updateBalanceUI();
+          renderRobotUI();
+          showNotice("🤖 Робот-майнер активирован!");
+        } else {
+          pendingEarned += toSend;
+          showNotice("Ошибка: " + (res.error || "не удалось купить"));
+          renderRobotUI();
+        }
+      } catch (e) {
+        pendingEarned += toSend;
+        showNotice("Ошибка сети.");
+        renderRobotUI();
+      }
+    });
+
+    // === СТЕЙКИНГ ===
+    async function loadStakes() {
+      const listEl = document.getElementById("stakesList");
+      if (!SCRIPT_URL.startsWith("http")) {
+        listEl.innerHTML = '<div class="modal-hint">Настройте SCRIPT_URL для работы стейкинга.</div>';
+        return;
+      }
+      listEl.innerHTML = '<div class="modal-hint">Загрузка...</div>';
+      try {
+        const res = await apiCall({ action: "stake_list", userId: tgUser.id });
+        if (!res.ok) { listEl.innerHTML = `<div class="modal-hint">Ошибка: ${res.error}</div>`; return; }
+        if (!res.stakes.length) {
+          listEl.innerHTML = '<div class="modal-hint">Активных вкладов пока нет.</div>';
+          return;
+        }
+        const nowServer = res.serverNow || Date.now();
+        listEl.innerHTML = "";
+        res.stakes.forEach(st => {
+          const leftSec = Math.max(0, Math.ceil((st.endTime - nowServer) / 1000));
+          const hrs = Math.floor(leftSec / 3600);
+          const mins = Math.floor((leftSec % 3600) / 60);
+          const timeLeft = leftSec > 0 ? `⏱ Осталось: ${hrs}ч ${mins}м` : "⏳ Выплата...";
+          const statusHtml = st.status === "completed"
+            ? `<span style="color:#4ce88a;">✅ Выплачено</span>`
+            : `<span style="color:#ffd166;">${timeLeft}</span>`;
+
+          const card = document.createElement("div");
+          card.className = "glass-card" + (st.status === "active" ? " active" : "");
+          card.innerHTML = `
+            <div class="server-head">
+              <span>🏦 ${st.amount} MININ (+${st.percent}%)</span>
+              ${statusHtml}
+            </div>
+            <div class="server-stats">К получению: ${st.payout.toFixed(6)} MININ</div>
+          `;
+          listEl.appendChild(card);
+        });
+      } catch (e) {
+        listEl.innerHTML = '<div class="modal-hint">Ошибка загрузки вкладов.</div>';
+      }
+    }
+
+    document.getElementById("refreshStakesBtn").addEventListener("click", loadStakes);
+
+    document.getElementById("createStakeBtn").addEventListener("click", async () => {
+      const planId = document.getElementById("stakePlanSelect").value;
+      const amount = parseFloat(document.getElementById("stakeAmountInput").value);
+      const btn = document.getElementById("createStakeBtn");
+
+      if (isNaN(amount) || amount < 0.1) return showNotice("Минимальная сумма стейкинга: 0.1 MININ.");
+      if (amount > balance) return showNotice("Недостаточно MININ на балансе.");
+      if (!SCRIPT_URL.startsWith("http")) return showNotice("Не настроен SCRIPT_URL.");
+
+      btn.disabled = true; btn.textContent = "Оформление...";
+      const toSend = pendingEarned; pendingEarned = 0;
+
+      try {
+        const res = await apiCall({ action: "stake_create", userId: tgUser.id, planId, amount, earned: toSend });
+        if (res.ok) {
+          balance = (parseFloat(res.balance) || 0) + pendingEarned;
+          updateBalanceUI();
+          document.getElementById("stakeBalHint").textContent = `Доступно: ${balance.toFixed(6)} MININ`;
+          document.getElementById("stakeAmountInput").value = "";
+          showNotice(`✅ ${amount} MININ переданы в MININ Stakers!`);
+          loadStakes();
+        } else {
+          pendingEarned += toSend;
+          showNotice("Ошибка: " + (res.error || "не удалось оформить вклад"));
+        }
+      } catch (e) {
+        pendingEarned += toSend;
+        showNotice("Ошибка сети.");
+      } finally {
+        btn.disabled = false; btn.textContent = "🏦 Передать MININ Stakers";
+      }
+    });
+
+    // === СОРЕВНОВАНИЯ ===
+    async function loadDuels() {
+      const listEl = document.getElementById("duelsList");
+      if (!SCRIPT_URL.startsWith("http")) {
+        listEl.innerHTML = '<div class="modal-hint">Настройте SCRIPT_URL для работы соревнований.</div>';
+        return;
+      }
+      try {
+        const res = await apiCall({ action: "duel_list", userId: tgUser.id });
+        if (!res.ok) { listEl.innerHTML = `<div class="modal-hint">Ошибка: ${res.error}</div>`; return; }
+
+        if (res.serverNow) serverTimeOffset = res.serverNow - Date.now();
+
+        const incomingCount = res.duels.filter(d => d.status === "pending" && d.opponentId === tgUser.id).length;
+        updateDuelBadges(incomingCount);
+
+        const act = res.duels.find(d => d.status === "active");
+        if (act) {
+          const isChallenger = act.challengerId === tgUser.id;
+          const savedClicks = (activeDuel && activeDuel.duelId === act.duelId) ? activeDuel.clicks : 0;
+          const serverClicks = isChallenger ? act.challengerClicks : act.opponentClicks;
+          activeDuel = {
+            duelId: act.duelId,
+            opponentName: isChallenger ? act.opponentName : act.challengerName,
+            endTime: act.endTime,
+            bet: act.bet,
+            clicks: Math.max(savedClicks, serverClicks)
+          };
+          duelBanner.classList.add("active");
+          duelBannerInfo.textContent = `⚔️ Дуэль с ${activeDuel.opponentName} (${activeDuel.bet} MININ)`;
+        } else {
+          activeDuel = null;
+          duelBanner.classList.remove("active");
+        }
+
+        if (!res.duels.length) {
+          listEl.innerHTML = '<div class="modal-hint">Пока нет вызовов. Брось вызов другу выше!</div>';
+          return;
+        }
+
+        listEl.innerHTML = "";
+        res.duels.forEach(d => {
+          const isChallenger = d.challengerId === tgUser.id;
+          const otherName = isChallenger ? d.opponentName : d.challengerName;
+          const timeText = d.durationSec >= 60 && d.durationSec % 60 === 0
+            ? `${d.durationSec / 60} мин` : `${d.durationSec} сек`;
+
+          let statusHtml = "";
+          let actionHtml = "";
+
+          if (d.status === "pending") {
+            if (isChallenger) {
+              statusHtml = `<span style="color:#ffd166;">⏳ Ждём ответа</span>`;
+              actionHtml = `<button class="ctrl-btn danger" data-duel-act="cancel" data-id="${d.duelId}">Отменить вызов</button>`;
+            } else {
+              statusHtml = `<span style="color:#4ce88a;">🔥 Входящий вызов!</span>`;
+              actionHtml = `
+                <div class="controls">
+                  <button class="ctrl-btn primary" data-duel-act="accept" data-id="${d.duelId}">✅ Принять</button>
+                  <button class="ctrl-btn danger" data-duel-act="decline" data-id="${d.duelId}">❌ Отклонить</button>
+                </div>`;
+            }
+          } else if (d.status === "active") {
+            statusHtml = `<span style="color:#ff7b54;">⚔️ ИДЁТ ДУЭЛЬ</span>`;
+            actionHtml = `<button class="ctrl-btn primary" id="goMineDuelBtn">⛏ Перейти и кликать!</button>`;
+          } else if (d.status === "finished") {
+            const myClicks = isChallenger ? d.challengerClicks : d.opponentClicks;
+            const oppClicks = isChallenger ? d.opponentClicks : d.challengerClicks;
+            if (d.winnerId === "draw") statusHtml = `<span style="color:#6ce0ff;">🤝 Ничья (${myClicks} : ${oppClicks})</span>`;
+            else if (d.winnerId === tgUser.id) statusHtml = `<span style="color:#4ce88a;">🏆 Победа! (${myClicks} : ${oppClicks})</span>`;
+            else statusHtml = `<span style="color:#ff6b6b;">😔 Поражение (${myClicks} : ${oppClicks})</span>`;
+          } else if (d.status === "declined") {
+            statusHtml = `<span style="opacity:0.6;">❌ Отклонён</span>`;
+          } else {
+            statusHtml = `<span style="opacity:0.6;">🚫 Отменён</span>`;
+          }
+
+          const card = document.createElement("div");
+          card.className = "glass-card" + (d.status === "active" ? " active" : "");
+          card.innerHTML = `
+            <div class="server-head">
+              <span>⚔️ vs ${otherName}</span>
+              ${statusHtml}
+            </div>
+            <div class="server-stats">Ставка: ${d.bet} MININ • Время: ${timeText}</div>
+            ${actionHtml}
+          `;
+          listEl.appendChild(card);
+        });
+
+        const goBtn = document.getElementById("goMineDuelBtn");
+        if (goBtn) goBtn.addEventListener("click", () => openPage("main"));
+
+        listEl.querySelectorAll("[data-duel-act]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const decision = btn.dataset.duelAct;
+            const duelId = btn.dataset.id;
+            btn.disabled = true;
+            const toSend = pendingEarned; pendingEarned = 0;
+            try {
+              const r = await apiCall({ action: "duel_respond", userId: tgUser.id, duelId, decision, earned: toSend });
+              if (r.ok) {
+                if (r.balance !== undefined) { balance = parseFloat(r.balance) + pendingEarned; updateBalanceUI(); }
+                await loadDuels();
+                if (decision === "accept") { showNotice("🔥 Дуэль началась! Кликай по монете на Главной!"); openPage("main"); }
+              } else {
+                pendingEarned += toSend; showNotice("Ошибка: " + (r.error || "не удалось выполнить")); loadDuels();
+              }
+            } catch (e) {
+              pendingEarned += toSend; showNotice("Ошибка сети."); loadDuels();
+            }
+          });
+        });
+      } catch (e) {}
+    }
+
+    document.getElementById("refreshDuelsBtn").addEventListener("click", loadDuels);
+
+    document.getElementById("createDuelBtn").addEventListener("click", async () => {
+      const target = document.getElementById("duelTargetInput").value.trim();
+      const bet = parseFloat(document.getElementById("duelBetInput").value);
+      const timeVal = parseInt(document.getElementById("duelTimeInput").value);
+      const unit = document.getElementById("duelUnitSelect").value;
+      const btn = document.getElementById("createDuelBtn");
+
+      if (!target) return showNotice("Введите ID или @username друга.");
+      if (isNaN(bet) || bet < 0.01) return showNotice("Минимальная ставка: 0.01 MININ.");
+      if (bet > balance) return showNotice("Недостаточно MININ для ставки.");
+      if (isNaN(timeVal) || timeVal < 1) return showNotice("Введите корректное время.");
+
+      const durationSec = unit === "min" ? timeVal * 60 : timeVal;
+      if (durationSec < 10 || durationSec > 3600) return showNotice("Время дуэли: от 10 сек до 60 мин.");
+      if (!SCRIPT_URL.startsWith("http")) return showNotice("Не настроен SCRIPT_URL.");
+
+      btn.disabled = true; btn.textContent = "Отправка...";
+      const toSend = pendingEarned; pendingEarned = 0;
+
+      try {
+        const res = await apiCall({ action: "duel_create", userId: tgUser.id, target, bet, durationSec, earned: toSend });
+        if (res.ok) {
+          balance = (parseFloat(res.balance) || 0) + pendingEarned;
+          updateBalanceUI();
+          document.getElementById("duelBalHint").textContent = `Доступно: ${balance.toFixed(6)} MININ`;
+          document.getElementById("duelTargetInput").value = "";
+          document.getElementById("duelBetInput").value = "";
+          document.getElementById("duelTimeInput").value = "";
+          showNotice("⚔️ Вызов отправлен другу!");
+          loadDuels();
+        } else {
+          pendingEarned += toSend; showNotice("Ошибка: " + (res.error || "не удалось создать вызов"));
+        }
+      } catch (e) {
+        pendingEarned += toSend; showNotice("Ошибка сети.");
+      } finally {
+        btn.disabled = false; btn.textContent = "⚔️ Отправить вызов";
+      }
+    });
+
+    setInterval(async () => {
+      if (!activeDuel) return;
+      const nowServer = Date.now() + serverTimeOffset;
+      const leftMs = activeDuel.endTime - nowServer;
+      if (leftMs <= 0) {
+        duelBannerTimer.textContent = `🏁 Подсчёт... • ${activeDuel.clicks} кликов`;
+        const finishedId = activeDuel.duelId;
+        const finalClicks = activeDuel.clicks;
+        activeDuel = null;
+        if (SCRIPT_URL.startsWith("http")) {
+          await apiCall({ action: "duel_sync", userId: tgUser.id, duelId: finishedId, clicks: finalClicks });
+          setTimeout(() => { duelBanner.classList.remove("active"); syncWithServer(); loadDuels(); }, 2500);
+        }
+      } else {
+        const sec = Math.ceil(leftMs / 1000);
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        duelBannerTimer.textContent = `⏱ ${m}:${s} • ${activeDuel.clicks} кл.`;
+      }
+    }, 500);
+
+    setInterval(() => {
+      if (activeDuel && SCRIPT_URL.startsWith("http")) {
+        apiCall({ action: "duel_sync", userId: tgUser.id, duelId: activeDuel.duelId, clicks: activeDuel.clicks }).catch(() => {});
+      }
+    }, 4000);
+
+    // === ПЕРЕВОД MININ ===
+    document.getElementById("sendTransferBtn").addEventListener("click", async () => {
+      const target = document.getElementById("transferTargetInput").value.trim();
+      const amount = parseFloat(document.getElementById("transferAmountInput").value);
+      const btn = document.getElementById("sendTransferBtn");
+
+      if (!target) return showNotice("Введите Telegram ID или @username получателя.");
+      if (isNaN(amount) || amount < 0.01) return showNotice("Минимальная сумма перевода: 0.01 MININ.");
+      if (amount > balance) return showNotice("Недостаточно MININ на балансе.");
+      if (!SCRIPT_URL.startsWith("http")) return showNotice("Не настроен SCRIPT_URL.");
+
+      btn.disabled = true; btn.textContent = "Отправка...";
+      const toSend = pendingEarned; pendingEarned = 0;
+
+      try {
+        const res = await apiCall({ action: "transfer", userId: tgUser.id, target, amount, earned: toSend });
+        if (res.ok) {
+          balance = (parseFloat(res.balance) || 0) + pendingEarned;
+          updateBalanceUI();
+          document.getElementById("transferBalHint").textContent = `Доступно: ${balance.toFixed(6)} MININ`;
+          document.getElementById("transferTargetInput").value = "";
+          document.getElementById("transferAmountInput").value = "";
+          addLog(`[SYS] Перевод ${amount} MININ -> ${res.recipient}`, "log-sys");
+          showNotice(`✅ Переведено ${amount} MININ игроку ${res.recipient}!`);
+        } else {
+          pendingEarned += toSend; showNotice("Ошибка: " + (res.error || "не удалось выполнить перевод"));
+        }
+      } catch (e) {
+        pendingEarned += toSend; showNotice("Ошибка сети.");
+      } finally {
+        btn.disabled = false; btn.textContent = "🚀 Отправить MININ";
+      }
+    });
+
+    // === ПРОКАЧКА СЕРВЕРА ===
+    function renderServers() {
+      const list = document.getElementById("serverList");
+      list.innerHTML = "";
+      const isAdmin = ADMIN_IDS.includes(tgUser.id);
+
+      SERVERS.forEach(s => {
+        const isOwned = serverLevel >= s.level;
+        const isCurrent = serverLevel === s.level;
+        const card = document.createElement("div");
+        card.className = "glass-card" + (isCurrent ? " active" : "");
+
+        let btnHtml = "";
+        if (isCurrent) btnHtml = `<button class="ctrl-btn primary" disabled>✅ Активен</button>`;
+        else if (s.comingSoon && !isAdmin) btnHtml = `<button class="ctrl-btn" disabled style="opacity:0.55; cursor:not-allowed;">⏳ СКОРО</button>`;
+        else if (s.comingSoon && isAdmin) btnHtml = `<button class="ctrl-btn primary" data-admin-srv="${s.level}">🛠 Включить (Админ)</button>`;
+        else if (isOwned) btnHtml = `<button class="ctrl-btn" disabled>Куплено</button>`;
+        else btnHtml = `<button class="ctrl-btn primary" data-buy="${s.level}">Купить за ${s.price.toFixed(2)} MININ</button>`;
+
+        card.innerHTML = `
+          <div class="server-head">
+            <span>🚀 ${s.name}</span>
+            <span style="color:#4ce88a;">${s.hashMin}–${s.hashMax} MH/s</span>
+          </div>
+          <div class="server-desc">${s.desc}</div>
+          <div class="server-stats">Клик: +${formatAmount(s.clickReward)} MININ • Автоподбор: x${s.level}</div>
+          ${btnHtml}
+        `;
+        list.appendChild(card);
+      });
+
+      list.querySelectorAll("[data-buy]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const targetLvl = parseInt(btn.dataset.buy);
+          const srv = SERVERS.find(x => x.level === targetLvl);
+          if (!srv) return;
+          if (balance < srv.price) return showNotice(`Недостаточно MININ! Нужно ${srv.price.toFixed(2)} MININ.`);
+
+          btn.disabled = true; btn.textContent = "Покупка...";
+          if (!SCRIPT_URL.startsWith("http")) {
+            balance -= srv.price; serverLevel = targetLvl;
+            updateBalanceUI(); updateServerUI(); renderServers();
+            return showNotice(`Сервер ${srv.name} активирован!`);
+          }
+
+          const toSend = pendingEarned; pendingEarned = 0;
+          try {
+            const res = await apiCall({ action: "buy_server", userId: tgUser.id, level: targetLvl, earned: toSend });
+            if (res.ok) {
+              balance = (parseFloat(res.balance) || 0) + pendingEarned;
+              serverLevel = parseInt(res.serverLevel);
+              updateBalanceUI(); updateServerUI(); renderServers();
+              addLog(`[SYS] Активирован сервер: ${srv.name}!`, "log-sys");
+              showNotice(`Поздравляем! Сервер ${srv.name} запущен.`);
+            } else {
+              pendingEarned += toSend; showNotice("Ошибка: " + (res.error || "не удалось купить")); renderServers();
+            }
+          } catch (e) {
+            pendingEarned += toSend; showNotice("Ошибка сети."); renderServers();
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-admin-srv]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const targetLvl = parseInt(btn.dataset.adminSrv);
+          serverLevel = targetLvl; updateServerUI(); renderServers();
+          if (SCRIPT_URL.startsWith("http")) {
+            await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, targetId: tgUser.id, serverLevel: targetLvl });
+          }
+          addLog(`[SYS] Админ-режим: сервер Lv.${targetLvl}`, "log-sys");
+          showNotice(`Админ-режим: сервер Lv.${targetLvl} активирован!`);
+        });
+      });
+    }
+
+    // === 3D-НАКЛОН МОНЕТЫ + КЛИК + АНТИКЛИКЕР ===
+    let clickTimes = [];
+    let lastClickPos = { x: -1, y: -1, sameCount: 0 };
+    let tiltTimer = null;
+
+    mineBtn.addEventListener("click", (e) => {
+      const isWhitelisted = WHITELIST_IDS.includes(tgUser.id);
+
+      if (!isWhitelisted) {
+        if (!e.isTrusted) { triggerAutoBan("обнаружен скрипт автокликера."); return; }
+        const now = Date.now();
+        clickTimes.push(now);
+        clickTimes = clickTimes.filter(t => now - t < 1000);
+        if (clickTimes.length > 21) { triggerAutoBan("превышена допустимая скорость кликов (автокликер)."); return; }
+        if (e.clientX === lastClickPos.x && e.clientY === lastClickPos.y) {
+          lastClickPos.sameCount++;
+          if (lastClickPos.sameCount >= 15) { triggerAutoBan("клики в одну и ту же точку (автокликер)."); return; }
+        } else {
+          lastClickPos = { x: e.clientX, y: e.clientY, sameCount: 1 };
+        }
+      }
+
+      const rect = mineBtn.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const x = e.clientX || cx;
+      const y = e.clientY || cy;
+      const rotY = ((x - cx) / (rect.width / 2)) * 18;
+      const rotX = -((y - cy) / (rect.height / 2)) * 18;
+
+      mineBtn.style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg) scale(0.95)`;
+      clearTimeout(tiltTimer);
+      tiltTimer = setTimeout(() => { mineBtn.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)"; }, 120);
+
+      if (activeDuel) activeDuel.clicks++;
+
+      const srv = getCurrentServer();
+      balance += srv.clickReward;
+      pendingEarned += srv.clickReward;
+      updateBalanceUI();
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+
+      const floatEl = document.createElement("div");
+      floatEl.className = "float-text";
+      floatEl.textContent = `+${formatAmount(srv.clickReward)}`;
+      floatEl.style.left = x + "px";
+      floatEl.style.top = y + "px";
+      document.body.appendChild(floatEl);
+      setTimeout(() => floatEl.remove(), 850);
+    });
+
+    toggleBtn.addEventListener("click", () => {
+      isMining = !isMining;
+      statusDot.classList.toggle("paused", !isMining);
+      hashSubEl.textContent = isMining ? "MH/s • ON" : "PAUSED";
+      if (!isMining) hashValueEl.textContent = "0.0";
+      addLog(isMining ? "[SYS] Поток майнинга возобновлен" : "[SYS] Поток приостановлен", "log-sys");
+    });
+
+    // === РЕФЕРАЛЬНАЯ СИСТЕМА ===
+    const refModal = document.getElementById("refModal");
+    function getRefLink() { return `https://t.me/${BOT_USERNAME}?startapp=${tgUser.id}`; }
+    document.getElementById("closeRef").addEventListener("click", () => refModal.classList.remove("open"));
+    document.getElementById("copyRefBtn").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(getRefLink()); showNotice("Реферальная ссылка скопирована!"); }
+      catch (e) { showNotice("Скопируйте ссылку вручную из поля выше."); }
+    });
+    document.getElementById("shareRefBtn").addEventListener("click", () => {
+      const shareText = encodeURIComponent("⛏ Запускай облачный майнер MININ вместе со мной!");
+      const shareUrl = encodeURIComponent(getRefLink());
+      const tgShare = `https://t.me/share/url?url=${shareUrl}&text=${shareText}`;
+      if (tg?.openTelegramLink) tg.openTelegramLink(tgShare);
+      else window.open(tgShare, "_blank");
+    });
+
+    // === ВЫВОД СРЕДСТВ + СТАТУСЫ ЗАЯВОК ===
+    const withdrawModal = document.getElementById("withdrawModal");
+    document.getElementById("closeWithdraw").addEventListener("click", () => withdrawModal.classList.remove("open"));
+
+    async function loadWithdrawHistory() {
+      const listEl = document.getElementById("withdrawHistoryList");
+      if (!SCRIPT_URL.startsWith("http")) {
+        listEl.innerHTML = '<div class="modal-hint">Настройте SCRIPT_URL.</div>';
+        return;
+      }
+      listEl.innerHTML = '<div class="modal-hint">Загрузка заявок...</div>';
+      try {
+        const res = await apiCall({ action: "withdraw_list", userId: tgUser.id });
+        if (!res.ok || !res.withdrawals.length) {
+          listEl.innerHTML = '<div class="modal-hint">Заявок пока нет.</div>';
+          return;
+        }
+        listEl.innerHTML = "";
+        res.withdrawals.forEach(w => {
+          let stText = "⏳ В обработке", stColor = "#ffd166";
+          if (w.status === "paid" || w.status === "выплачено" || w.status === "done") {
+            stText = "✅ Выплачено"; stColor = "#4ce88a";
+          } else if (w.status === "rejected" || w.status === "отклонено") {
+            stText = "❌ Отклонено"; stColor = "#ff6b6b";
+          }
+          const shortW = w.wallet.length > 14 ? `${w.wallet.slice(0, 6)}...${w.wallet.slice(-6)}` : w.wallet;
+          const item = document.createElement("div");
+          item.className = "user-item";
+          item.innerHTML = `
+            <div class="user-top">
+              <span>${w.amount} MININ (${w.date})</span>
+              <span style="color:${stColor};">${stText}</span>
+            </div>
+            <div style="opacity:0.65; font-size:11px;">Кошелёк: ${shortW}</div>
+          `;
+          listEl.appendChild(item);
+        });
+      } catch (e) {
+        listEl.innerHTML = '<div class="modal-hint">Ошибка загрузки.</div>';
+      }
+    }
+
+    document.getElementById("sendWithdraw").addEventListener("click", async () => {
+      const wallet = document.getElementById("walletInput").value.trim();
+      const amount = parseFloat(document.getElementById("amountInput").value);
+      if (!wallet || wallet.length < 20) return showNotice("Введите корректный TON-кошелек.");
+      if (isNaN(amount) || amount < MIN_WITHDRAW) return showNotice(`Минимальный вывод: ${MIN_WITHDRAW} MININ.`);
+      if (amount > balance) return showNotice("Недостаточно MININ на балансе.");
+      try {
+        const res = await apiCall({ action: "withdraw", userId: tgUser.id, username: tgUser.username, wallet, amount: amount.toFixed(6) });
+        if (res.ok) {
+          balance = (parseFloat(res.balance) || 0) + pendingEarned;
+          updateBalanceUI();
+          document.getElementById("amountInput").value = "";
+          showNotice(`Заявка на ${amount} MININ отправлена!`);
+          loadWithdrawHistory();
+        } else {
+          showNotice("Ошибка сервера: " + (res.error || "попробуйте позже"));
+        }
+      } catch (e) {
+        showNotice("Ошибка отправки. Проверьте интернет.");
+      }
+    });
+
+    // === СКРЫТАЯ АДМИН-ПАНЕЛЬ ===
+    let adminTaps = 0, tapTimer = null;
+    const adminModal = document.getElementById("adminModal");
+    const passwordModal = document.getElementById("passwordModal");
+    const adminPassInput = document.getElementById("adminPassInput");
+
+    document.getElementById("secretAdminTrigger").addEventListener("click", () => {
+      if (!ADMIN_IDS.includes(tgUser.id)) return;
+      adminTaps++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { adminTaps = 0; }, 1600);
+      if (adminTaps >= 7) {
+        adminTaps = 0;
+        adminPassInput.value = "";
+        passwordModal.classList.add("open");
+        adminPassInput.focus();
+      }
+    });
+
+    document.getElementById("closePass").addEventListener("click", () => passwordModal.classList.remove("open"));
+    document.getElementById("submitPass").addEventListener("click", () => {
+      if (adminPassInput.value === ADMIN_PASSWORD) {
+        passwordModal.classList.remove("open");
+        adminModal.classList.add("open");
+      } else { showNotice("Неверный пароль."); }
+    });
+
+    const tabSelf = document.getElementById("tabSelf");
+    const tabUsers = document.getElementById("tabUsers");
+    const selfSec = document.getElementById("adminSelfSection");
+    const usersSec = document.getElementById("adminUsersSection");
+
+    tabSelf.addEventListener("click", () => {
+      tabSelf.classList.add("primary"); tabUsers.classList.remove("primary");
+      selfSec.style.display = "flex"; usersSec.style.display = "none";
+    });
+    tabUsers.addEventListener("click", () => {
+      tabUsers.classList.add("primary"); tabSelf.classList.remove("primary");
+      selfSec.style.display = "none"; usersSec.style.display = "flex";
+      loadUsersList();
+    });
+
+    async function setOwnBalance(newBal) {
+      balance = newBal; pendingEarned = 0; updateBalanceUI();
+      if (SCRIPT_URL.startsWith("http")) {
+        await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, targetId: tgUser.id, newBalance: newBal });
+      }
+    }
+
+    document.getElementById("closeAdmin").addEventListener("click", () => adminModal.classList.remove("open"));
+    document.getElementById("adminSetBalance").addEventListener("click", async () => {
+      const val = parseFloat(document.getElementById("adminBalanceInput").value);
+      if (!isNaN(val) && val >= 0) { await setOwnBalance(val); showNotice("Баланс обновлен!"); }
+    });
+    document.getElementById("adminAdd10").addEventListener("click", async () => { await setOwnBalance(balance + 10); showNotice("+10 MININ начислено!"); });
+    document.getElementById("adminReset").addEventListener("click", async () => { await setOwnBalance(0); showNotice("Баланс обнулен."); });
+
+    async function loadUsersList() {
+      const listEl = document.getElementById("userList");
+      listEl.innerHTML = '<div class="modal-hint">Загрузка игроков...</div>';
+      try {
+        const data = await apiCall({ action: "admin_list", password: ADMIN_PASSWORD });
+        if (!data.ok) { listEl.innerHTML = `<div class="modal-hint">Ошибка: ${data.error}</div>`; return; }
+        if (!data.users.length) { listEl.innerHTML = '<div class="modal-hint">Пока нет игроков.</div>'; return; }
+
+        listEl.innerHTML = "";
+        data.users.forEach(u => {
+          const item = document.createElement("div");
+          item.className = "user-item" + (u.banned ? " banned" : "");
+          const robotIcon = u.hasRobot ? " • 🤖" : "";
+          item.innerHTML = `
+            <div class="user-top">
+              <span>${u.username} (${u.userId}) • 👥${u.refCount || 0} • 🚀Lv.${u.serverLevel || 1}${robotIcon}</span>
+              <span style="color:#6ce0ff;">${Number(u.balance).toFixed(5)}</span>
+            </div>
+            <div class="user-actions">
+              <button class="mini-btn" data-edit="${u.userId}" data-name="${u.username}" data-bal="${u.balance}" data-srv="${u.serverLevel || 1}" data-robot="${u.hasRobot ? 'true' : 'false'}">✏️ Изменить</button>
+              <button class="mini-btn ${u.banned ? 'unban' : 'ban'}" data-ban="${u.userId}" data-state="${u.banned}">
+                ${u.banned ? '✅ Разбан' : '🚫 Бан'}
+              </button>
+            </div>
+          `;
+          listEl.appendChild(item);
+        });
+
+        listEl.querySelectorAll("[data-edit]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            editingUserId = btn.dataset.edit;
+            document.getElementById("editUserTitle").textContent = `Игрок: ${btn.dataset.name}`;
+            document.getElementById("editUserBalanceInput").value = btn.dataset.bal;
+            document.getElementById("editUserServerInput").value = btn.dataset.srv;
+            document.getElementById("editUserRobotInput").value = btn.dataset.robot;
+            document.getElementById("editUserModal").classList.add("open");
+          });
+        });
+
+        listEl.querySelectorAll("[data-ban]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const targetId = btn.dataset.ban;
+            const newBanned = btn.dataset.state !== "true";
+            await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, targetId, banned: newBanned });
+            loadUsersList();
+          });
+        });
+      } catch (e) {
+        listEl.innerHTML = '<div class="modal-hint">Ошибка загрузки. Проверьте SCRIPT_URL.</div>';
+      }
+    }
+
+    document.getElementById("refreshUsersBtn").addEventListener("click", loadUsersList);
+    document.getElementById("closeEditUser").addEventListener("click", () => document.getElementById("editUserModal").classList.remove("open"));
+    document.getElementById("saveEditUser").addEventListener("click", async () => {
+      const newBal = parseFloat(document.getElementById("editUserBalanceInput").value);
+      const newSrv = parseInt(document.getElementById("editUserServerInput").value);
+      const newRobot = document.getElementById("editUserRobotInput").value === "true";
+      if (isNaN(newBal) || newBal < 0) return showNotice("Введите корректный баланс.");
+
+      await apiCall({
+        action: "admin_update",
+        password: ADMIN_PASSWORD,
+        targetId: editingUserId,
+        newBalance: newBal,
+        serverLevel: newSrv,
+        hasRobot: newRobot
+      });
+
+      if (editingUserId === tgUser.id) {
+        balance = newBal; pendingEarned = 0; serverLevel = newSrv; hasRobot = newRobot;
+        localStorage.setItem("minin_has_robot", String(hasRobot));
+        updateBalanceUI(); updateServerUI(); renderRobotUI();
+      }
+      document.getElementById("editUserModal").classList.remove("open");
+      showNotice("Данные игрока обновлены!");
+      loadUsersList();
+    });
+
+    // Старт
+    updateMenuLocks();
+    updateBalanceUI();
+    updateServerUI();
+    syncWithServer().then(() => {
+      if (startParam && startParam.startsWith("chk_")) {
+        claimCheckByCode(startParam, true);
+      }
+    });
+    loadDuels();
+    setInterval(syncWithServer, 15000);
+    setInterval(loadDuels, 20000);
+
+    addLog("[SYS] Подключение к пулу MININ...", "log-sys");
+    addLog("[SYS] Синхронизация аккаунта... OK", "log-sys");
+
+    setInterval(() => {
+      if (!isMining) return;
+      scanCount++;
+      const srv = getCurrentServer();
+      const addr = generateFakeAddress();
+      const shortAddr = `${addr.slice(0, 8)}...${addr.slice(-6)}`;
+      const fakeHash = (srv.hashMin + Math.random() * (srv.hashMax - srv.hashMin)).toFixed(1);
+      hashValueEl.textContent = fakeHash;
+
+      if (scanCount >= targetHit) {
+        const reward = randomReward();
+        balance += reward;
+        pendingEarned += reward;
+        updateBalanceUI();
+        addLog(`[HIT] ${shortAddr} -> +${reward.toFixed(6)} MININ!`, "log-hit");
+        scanCount = 0;
+        targetHit = randomTarget();
+      } else {
+        addLog(`[SCAN] ${shortAddr} | 0.00000`, "log-scan");
+      }
+    }, SCAN_SPEED_MS);
+  </script>
+</body>
+</html>
