@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MININ Clicker</title>
+  <title>MININ Cloud Miner</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      background-color: #f4f6f8;
+      background-color: #02050d;
       background-image:
-        radial-gradient(circle at 50% 48%, #ffffff 0%, #f4f6f8 65%, #e9edf2 100%);
-      color: #111111;
+        radial-gradient(circle at 50% 54%, rgba(0, 148, 255, 0.72) 0%, rgba(0, 82, 204, 0.38) 38%, rgba(2, 10, 30, 0.92) 74%, #010308 100%);
+      color: #ffffff;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -28,9 +28,10 @@
     /* Верхняя плашка */
     .top-pill {
       width: 100%;
-      background: #ffffff;
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 16px;
       padding: 13px 16px;
       display: flex;
@@ -38,23 +39,26 @@
       justify-content: center;
       gap: 8px;
       font-size: 15px;
-      font-weight: 800;
-      color: #111111;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
       margin-bottom: 14px;
-      letter-spacing: 0.4px;
     }
+    .top-pill:active { background: rgba(255, 255, 255, 0.14); }
     .status-dot {
       width: 8px; height: 8px; border-radius: 50%;
-      background: #111111;
+      background: #38e878;
+      box-shadow: 0 0 10px #38e878;
       animation: pulse 1.3s infinite;
     }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+    .status-dot.paused { background: #ff4d4f; box-shadow: 0 0 10px #ff4d4f; animation: none; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
     /* Баннер активной дуэли на Главной */
     .duel-banner {
       display: none;
-      background: #111111;
-      color: #ffffff;
+      background: linear-gradient(135deg, rgba(255, 110, 40, 0.25), rgba(255, 45, 85, 0.28));
+      border: 1px solid rgba(255, 120, 80, 0.65);
       border-radius: 14px;
       padding: 10px 14px;
       margin-bottom: 12px;
@@ -62,16 +66,16 @@
       align-items: center;
       font-size: 12px;
       font-weight: 700;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 0 20px rgba(255, 80, 50, 0.25);
     }
     .duel-banner.active { display: flex; }
 
-    /* Баланс */
+    /* Баланс и ранг */
     .balance-block {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       margin-bottom: 10px;
     }
     .balance-row {
@@ -83,13 +87,8 @@
     .mini-coin {
       width: 34px;
       height: 34px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 1.5px solid #111111;
-      padding: 3px;
-      object-fit: contain;
       flex-shrink: 0;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+      filter: drop-shadow(0 0 10px rgba(0, 170, 255, 0.8));
       cursor: pointer;
     }
     .balance-value {
@@ -97,8 +96,22 @@
       font-weight: 800;
       letter-spacing: -0.5px;
       font-variant-numeric: tabular-nums;
-      color: #111111;
+      text-shadow: 0 2px 14px rgba(0, 140, 255, 0.45);
     }
+    .rank-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .rank-btn span.arrow { color: rgba(255, 255, 255, 0.45); font-size: 16px; }
 
     /* Центральная монета с 3D-перспективой */
     .coin-stage {
@@ -129,12 +142,12 @@
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      background: linear-gradient(145deg, #ffffff 0%, #dfe4ea 50%, #ffffff 100%);
+      background: linear-gradient(135deg, #c9f1ff 0%, #26a8ff 24%, #0066ff 55%, #7de2ff 82%, #0051d4 100%);
       padding: 8px;
       box-shadow:
-        0 18px 45px rgba(0, 0, 0, 0.12),
-        0 4px 12px rgba(0, 0, 0, 0.06),
-        inset 0 2px 6px #ffffff;
+        0 0 50px rgba(0, 155, 255, 0.65),
+        0 0 110px rgba(0, 120, 255, 0.35),
+        inset 0 2px 8px rgba(255, 255, 255, 0.9);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -143,33 +156,52 @@
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      background: #ffffff;
-      border: 2px solid #111111;
+      background: radial-gradient(circle at 32% 28%, #5cc8ff 0%, #0b84ff 48%, #0052cc 88%, #003899 100%);
+      border: 2px solid rgba(255, 255, 255, 0.45);
       box-shadow:
-        inset 0 6px 16px rgba(0, 0, 0, 0.04),
-        inset 0 -8px 18px rgba(0, 0, 0, 0.06);
+        inset 0 10px 24px rgba(175, 236, 255, 0.55),
+        inset 0 -14px 26px rgba(0, 32, 110, 0.7);
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      gap: 2px;
       position: relative;
       overflow: hidden;
     }
-    .coin-logo-img {
-      width: 88%;
-      height: 88%;
-      object-fit: contain;
+    .coin-inner::before {
+      content: "";
+      position: absolute;
+      top: -18%;
+      left: -18%;
+      width: 75%;
+      height: 75%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 68%);
       pointer-events: none;
-      user-select: none;
+    }
+    .minin-pickaxe-svg {
+      width: 56%;
+      height: 56%;
+      filter: drop-shadow(0 6px 12px rgba(0, 28, 95, 0.5));
+      z-index: 2;
+    }
+    .coin-ticker {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0, 25, 85, 0.75);
+      z-index: 2;
+      margin-top: -4px;
     }
 
     .float-text {
       position: fixed;
       pointer-events: none;
-      color: #111111;
+      color: #ffffff;
       font-weight: 800;
       font-size: 18px;
-      text-shadow: 0 2px 10px rgba(255, 255, 255, 0.9);
+      text-shadow: 0 0 14px rgba(0, 180, 255, 0.95);
       z-index: 500;
       transform: translate(-50%, -50%);
       animation: floatUp 0.85s ease-out forwards;
@@ -180,14 +212,22 @@
       100% { opacity: 0; transform: translate(-50%, -135px) scale(1.15); }
     }
 
-    /* Нижний блок: 2 вкладки по центру */
-    .bottom-area { display: flex; flex-direction: column; align-items: center; margin-top: auto; }
+    /* Нижний блок: молния + 2 вкладки */
+    .bottom-area { display: flex; flex-direction: column; margin-top: auto; }
+    .bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .energy-box { display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 4px 2px; flex-shrink: 0; }
+    .energy-bolt { font-size: 26px; filter: drop-shadow(0 0 8px rgba(255, 200, 0, 0.75)); }
+    .energy-text { display: flex; flex-direction: column; line-height: 1.1; }
+    .energy-main { font-size: 19px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+    .energy-sub { font-size: 11px; color: rgba(255, 255, 255, 0.6); font-weight: 600; }
+
     .glass-dock {
-      width: 100%;
-      max-width: 240px;
-      background: #ffffff;
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+      flex: 1;
+      max-width: 210px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 18px;
       display: flex;
       align-items: center;
@@ -197,7 +237,7 @@
       flex: 1;
       background: transparent;
       border: none;
-      color: #7c8490;
+      color: rgba(255, 255, 255, 0.78);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -207,7 +247,7 @@
       position: relative;
       padding: 2px 0;
     }
-    .dock-btn.active { color: #111111; }
+    .dock-btn.active { color: #ffffff; }
     .dock-btn + .dock-btn::before {
       content: "";
       position: absolute;
@@ -215,7 +255,7 @@
       top: 18%;
       height: 64%;
       width: 1px;
-      background: rgba(0, 0, 0, 0.1);
+      background: rgba(255, 255, 255, 0.24);
     }
     .dock-icon { font-size: 20px; line-height: 1.1; }
     .dock-label { font-size: 11px; font-weight: 700; }
@@ -225,7 +265,7 @@
       display: none;
       position: absolute;
       top: 0;
-      right: 18px;
+      right: 14px;
       min-width: 18px;
       height: 18px;
       padding: 0 5px;
@@ -236,7 +276,7 @@
       font-weight: 800;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 8px rgba(255, 59, 48, 0.45);
+      box-shadow: 0 0 10px rgba(255, 59, 48, 0.85);
     }
     .notif-badge.show { display: inline-flex; }
 
@@ -247,9 +287,10 @@
       gap: 12px;
     }
     .more-item {
-      background: #ffffff;
-      border: 1px solid rgba(0, 0, 0, 0.07);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(10, 22, 50, 0.72));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 20px;
       padding: 15px 14px;
       display: flex;
@@ -258,38 +299,40 @@
       justify-content: space-between;
       gap: 12px;
       cursor: pointer;
-      color: #111111;
+      color: #fff;
       position: relative;
       overflow: hidden;
       transition: transform 0.1s ease, border-color 0.15s ease;
     }
-    .more-item:active { transform: scale(0.96); border-color: #111111; }
+    .more-item:active { transform: scale(0.96); border-color: rgba(110, 210, 255, 0.5); }
     .more-item.featured {
       grid-column: span 2;
       flex-direction: row;
       align-items: center;
-      background: #111111;
-      color: #ffffff;
-      border-color: #111111;
+      background: linear-gradient(135deg, rgba(255, 105, 50, 0.24), rgba(20, 28, 62, 0.82));
+      border-color: rgba(255, 130, 85, 0.45);
       padding: 16px;
     }
-    .more-item.featured .more-sub { color: rgba(255, 255, 255, 0.68); }
     .more-icon-wrap {
       width: 44px; height: 44px; border-radius: 14px;
       display: flex; align-items: center; justify-content: center;
       font-size: 22px; flex-shrink: 0;
-      background: #f2f4f7;
-      border: 1px solid rgba(0, 0, 0, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.18);
     }
-    .more-item.featured .more-icon-wrap {
-      background: rgba(255, 255, 255, 0.14);
-      border-color: rgba(255, 255, 255, 0.2);
-    }
+    .ic-duel     { background: linear-gradient(135deg, #ff6b35, #ff2e63); box-shadow: 0 4px 14px rgba(255, 70, 80, 0.4); }
+    .ic-server   { background: linear-gradient(135deg, #1ea8ff, #0055ff); box-shadow: 0 4px 14px rgba(0, 120, 255, 0.4); }
+    .ic-robot    { background: linear-gradient(135deg, #9b5cff, #5a2eff); box-shadow: 0 4px 14px rgba(130, 70, 255, 0.4); }
+    .ic-stake    { background: linear-gradient(135deg, #22d68a, #0b8a55); box-shadow: 0 4px 14px rgba(34, 214, 138, 0.35); }
+    .ic-transfer { background: linear-gradient(135deg, #00d2ff, #0077ff); box-shadow: 0 4px 14px rgba(0, 180, 255, 0.35); }
+    .ic-checks   { background: linear-gradient(135deg, #ff5ea8, #b829ff); box-shadow: 0 4px 14px rgba(215, 65, 200, 0.35); }
+    .ic-promo    { background: linear-gradient(135deg, #ffd166, #f77f00); box-shadow: 0 4px 14px rgba(247, 150, 0, 0.35); }
+    .ic-friends  { background: linear-gradient(135deg, #ffb830, #ff7b00); box-shadow: 0 4px 14px rgba(255, 150, 0, 0.35); }
+    .ic-withdraw { background: linear-gradient(135deg, #38ef7d, #11998e); box-shadow: 0 4px 14px rgba(30, 200, 140, 0.35); }
 
     .more-text { display: flex; flex-direction: column; gap: 3px; }
     .more-title { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
-    .more-sub { font-size: 11px; color: #6c7581; line-height: 1.3; }
-    .more-arrow { font-size: 20px; color: rgba(255, 255, 255, 0.6); margin-left: auto; }
+    .more-sub { font-size: 11px; color: rgba(255, 255, 255, 0.62); line-height: 1.3; }
+    .more-arrow { font-size: 20px; color: rgba(255, 255, 255, 0.45); margin-left: auto; }
 
     .lock-badge {
       display: none;
@@ -299,121 +342,138 @@
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      background: #f2f4f7;
-      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       font-size: 12px;
       align-items: center;
       justify-content: center;
     }
     .lock-badge.show { display: flex; }
 
+    /* Терминал */
+    .terminal {
+      background: rgba(2, 7, 18, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .terminal-title {
+      font-size: 10px; color: rgba(255, 255, 255, 0.45);
+      margin-bottom: 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 4px;
+    }
+    .log-scan { color: rgba(255, 255, 255, 0.58); }
+    .log-hit { color: #4ce88a; font-weight: 700; }
+    .log-sys { color: #6ce0ff; }
+
     /* Внутренние страницы */
     .sub-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
     .back-btn {
-      background: #ffffff;
-      border: 1px solid rgba(0, 0, 0, 0.1);
-      color: #111111; padding: 8px 14px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff; padding: 8px 14px; border-radius: 12px;
       font-size: 13px; font-weight: 700; cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
-    .section-title { font-size: 20px; font-weight: 800; color: #111111; }
+    .section-title { font-size: 20px; font-weight: 800; color: #fff; }
     .glass-card {
-      background: #ffffff;
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+      background: rgba(12, 24, 52, 0.65);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 16px;
       padding: 14px;
       display: flex; flex-direction: column; gap: 8px;
     }
-    .glass-card.active { border-color: #111111; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); }
+    .glass-card.active { border-color: #4ce88a; box-shadow: 0 0 18px rgba(76, 232, 138, 0.2); }
     .server-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; }
-    .server-stats { font-size: 12px; color: #4b5563; font-weight: 600; }
+    .server-desc { font-size: 12px; color: rgba(255, 255, 255, 0.72); font-style: italic; line-height: 1.4; }
+    .server-stats { font-size: 12px; color: #6ce0ff; font-weight: 600; }
 
     .ctrl-btn {
       flex: 1; padding: 11px 10px; border-radius: 12px;
-      border: 1px solid rgba(0, 0, 0, 0.12);
-      background: #f2f4f7;
-      color: #111111; font-size: 13px; font-weight: 700; cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff; font-size: 13px; font-weight: 700; cursor: pointer;
     }
-    .ctrl-btn.primary {
-      background: #111111;
-      border-color: #111111;
-      color: #ffffff;
-      font-weight: 700;
-    }
-    .ctrl-btn.danger { background: #ef4444; border-color: #ef4444; color: #ffffff; }
+    .ctrl-btn.primary { background: linear-gradient(135deg, #1ea8ff, #0066ff); border-color: rgba(130, 215, 255, 0.6); }
+    .ctrl-btn.danger { background: rgba(235, 55, 55, 0.85); border-color: rgba(255, 120, 120, 0.6); }
     .controls { display: flex; gap: 8px; }
 
     .field-input, .modal input, .modal select {
       width: 100%; padding: 11px 12px; border-radius: 10px;
-      border: 1px solid rgba(0, 0, 0, 0.14);
-      background: #f8f9fa; color: #111111; font-size: 14px; outline: none;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(0, 10, 28, 0.75); color: #fff; font-size: 14px; outline: none;
     }
 
     /* Модальные окна */
     .modal-bg {
       display: none; position: fixed; inset: 0;
-      background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(6px);
+      background: rgba(2, 6, 18, 0.82); backdrop-filter: blur(8px);
       align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
     .modal-bg.open { display: flex; }
     .modal {
       width: 100%; max-width: 380px; max-height: 85vh; overflow-y: auto;
-      background: #ffffff;
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.18);
+      background: rgba(12, 24, 52, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 20px; padding: 18px;
       display: flex; flex-direction: column; gap: 10px;
-      color: #111111;
     }
-    .modal h3 { font-size: 17px; color: #111111; }
-    .modal-hint { font-size: 12px; color: #6b7280; line-height: 1.4; }
+    .modal h3 { font-size: 17px; color: #fff; }
+    .modal-hint { font-size: 12px; color: rgba(255, 255, 255, 0.7); line-height: 1.4; }
     .ref-box {
-      background: #f4f6f8;
-      border: 1px solid rgba(0, 0, 0, 0.1);
+      background: rgba(0, 10, 28, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 10px; padding: 10px;
-      font-size: 12px; color: #111111; word-break: break-all;
+      font-size: 12px; color: #6ce0ff; word-break: break-all;
     }
 
     .user-list { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
     .user-item {
-      background: #f8f9fa;
-      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: rgba(0, 10, 28, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 12px; padding: 10px;
       display: flex; flex-direction: column; gap: 6px; font-size: 12px;
     }
-    .user-item.banned { border-color: #ef4444; opacity: 0.75; }
+    .user-item.banned { border-color: #ff4d4f; opacity: 0.8; }
     .user-top { display: flex; justify-content: space-between; font-weight: 700; }
     .user-actions { display: flex; gap: 6px; }
     .mini-btn {
       flex: 1; padding: 7px 8px; border-radius: 8px;
-      border: 1px solid rgba(0, 0, 0, 0.12);
-      background: #ffffff;
-      color: #111111; font-size: 11px; font-weight: 700; cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .mini-btn.ban { background: #ef4444; border-color: #ef4444; color: #ffffff; }
-    .mini-btn.unban { background: #10b981; border-color: #10b981; color: #ffffff; }
+    .mini-btn.ban { background: rgba(235, 55, 55, 0.8); }
+    .mini-btn.unban { background: rgba(40, 180, 90, 0.8); }
 
     #banScreen {
       display: none; position: fixed; inset: 0;
-      background: #ffffff; z-index: 999;
+      background: #02050d; z-index: 999;
       flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 24px; gap: 12px; color: #111111;
+      text-align: center; padding: 24px; gap: 12px;
     }
     #banScreen.open { display: flex; }
   </style>
 </head>
 <body>
   <div id="banScreen">
-    <h2 style="color:#ef4444;">🚫 Доступ ограничен</h2>
-    <p id="banReason" style="color:#6b7280; font-size:14px;">Ваш аккаунт заблокирован администратором.</p>
+    <h2 style="color:#ff4d4f;">🚫 Доступ ограничен</h2>
+    <p id="banReason" style="color:rgba(255,255,255,0.7); font-size:14px;">Ваш аккаунт заблокирован администратором.</p>
   </div>
 
   <!-- ВКЛАДКА 1: ГЛАВНАЯ -->
   <div class="tab-page active" id="pageMain">
-    <div class="top-pill">
-      <span class="status-dot"></span>
-      <span>MININ CLICKER</span>
+    <div class="top-pill" id="openScannerBtn">
+      <span class="status-dot" id="statusDot"></span>
+      <span>Процесс майнинга MININ</span>
     </div>
 
     <div class="duel-banner" id="duelBanner">
@@ -423,32 +483,81 @@
 
     <div class="balance-block">
       <div class="balance-row">
-        <img src="logo.png" alt="MININ" class="mini-coin" id="secretAdminTrigger" />
+        <svg class="mini-coin" id="secretAdminTrigger" viewBox="0 0 64 64" fill="none">
+          <defs>
+            <linearGradient id="mc1" x1="0" y1="0" x2="64" y2="64">
+              <stop offset="0%" stop-color="#a8ecff"/>
+              <stop offset="50%" stop-color="#1496ff"/>
+              <stop offset="100%" stop-color="#0055dd"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="30" fill="url(#mc1)" stroke="#d6f5ff" stroke-width="2.5"/>
+          <path d="M24 44l14-14M30 18h14v14l-5-5-11 11-4-4 11-11-5-5z" stroke="#ffffff" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>
+        </svg>
         <div class="balance-value" id="balance">0.000000000</div>
       </div>
+
+      <button class="rank-btn" id="openServersFromRank">
+        <span>🏆</span>
+        <span id="rankServerName">Newbie</span>
+        <span class="arrow">›</span>
+      </button>
     </div>
 
     <div class="coin-stage">
-      <button class="coin-btn" id="mineBtn" aria-label="Click MININ">
+      <button class="coin-btn" id="mineBtn" aria-label="Mine MININ">
         <div class="coin-outer">
           <div class="coin-inner">
-            <img src="logo.png" alt="MININ" class="coin-logo-img" />
+            <!-- Пиксельная кирка MININ -->
+            <svg class="minin-pickaxe-svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+              <!-- Рукоятка в шахматку -->
+              <rect x="2" y="13" width="1" height="1" fill="#f2f8ff"/>
+              <rect x="3" y="12" width="1" height="1" fill="#003899"/>
+              <rect x="4" y="11" width="1" height="1" fill="#f2f8ff"/>
+              <rect x="5" y="10" width="1" height="1" fill="#003899"/>
+              <rect x="6" y="9" width="1" height="1" fill="#f2f8ff"/>
+              <rect x="7" y="8" width="1" height="1" fill="#003899"/>
+              <rect x="8" y="7" width="1" height="1" fill="#f2f8ff"/>
+              <rect x="9" y="6" width="1" height="1" fill="#003899"/>
+              <rect x="10" y="5" width="1" height="1" fill="#f2f8ff"/>
+              <!-- Головка кирки -->
+              <rect x="5" y="2" width="6" height="1" fill="#ffffff"/>
+              <rect x="4" y="3" width="2" height="1" fill="#ffffff"/>
+              <rect x="9" y="3" width="3" height="1" fill="#ffffff"/>
+              <rect x="3" y="4" width="1" height="1" fill="#ffffff"/>
+              <rect x="10" y="4" width="3" height="1" fill="#ffffff"/>
+              <rect x="11" y="5" width="2" height="1" fill="#ffffff"/>
+              <rect x="11" y="6" width="2" height="2" fill="#ffffff"/>
+              <rect x="11" y="8" width="2" height="2" fill="#ffffff"/>
+              <rect x="11" y="10" width="1" height="1" fill="#ffffff"/>
+            </svg>
+            <div class="coin-ticker">MININ</div>
           </div>
         </div>
       </button>
     </div>
 
     <div class="bottom-area">
-      <div class="glass-dock">
-        <button class="dock-btn active" id="navMain">
-          <span class="dock-icon">⛏</span>
-          <span class="dock-label">Главная</span>
-        </button>
-        <button class="dock-btn" id="navMore">
-          <span class="notif-badge" id="moreBadge">0</span>
-          <span class="dock-icon">☰</span>
-          <span class="dock-label">Ещё</span>
-        </button>
+      <div class="bottom-row">
+        <div class="energy-box" id="toggleBtn" title="Нажми для паузы / запуска">
+          <span class="energy-bolt">⚡</span>
+          <div class="energy-text">
+            <span class="energy-main" id="hashValue">25.0</span>
+            <span class="energy-sub" id="hashSub">MH/s • ON</span>
+          </div>
+        </div>
+
+        <div class="glass-dock">
+          <button class="dock-btn active" id="navMain">
+            <span class="dock-icon">⛏</span>
+            <span class="dock-label">Главная</span>
+          </button>
+          <button class="dock-btn" id="navMore">
+            <span class="notif-badge" id="moreBadge">0</span>
+            <span class="dock-icon">☰</span>
+            <span class="dock-label">Ещё</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -464,7 +573,7 @@
     <div class="more-grid">
       <div class="more-item featured" id="menuDuels">
         <span class="notif-badge" id="duelsBadge" style="top:12px; right:36px;">0</span>
-        <div class="more-icon-wrap">⚔️</div>
+        <div class="more-icon-wrap ic-duel">⚔️</div>
         <div class="more-text">
           <div class="more-title">Соревнования</div>
           <div class="more-sub">Брось другу вызов на ставку и время</div>
@@ -473,7 +582,7 @@
       </div>
 
       <div class="more-item" id="menuChecks">
-        <div class="more-icon-wrap">🧾</div>
+        <div class="more-icon-wrap ic-checks">🧾</div>
         <div class="more-text">
           <div class="more-title">Чеки</div>
           <div class="more-sub">Ссылки на раздачу MININ</div>
@@ -481,16 +590,34 @@
       </div>
 
       <div class="more-item" id="menuPromo">
-        <div class="more-icon-wrap">🎟</div>
+        <div class="more-icon-wrap ic-promo">🎟</div>
         <div class="more-text">
           <div class="more-title">Промокоды</div>
           <div class="more-sub">Активировать бонус</div>
         </div>
       </div>
 
+      <div class="more-item" id="menuServers">
+        <span class="lock-badge" id="lockServers">🔒</span>
+        <div class="more-icon-wrap ic-server">🚀</div>
+        <div class="more-text">
+          <div class="more-title">Серверы</div>
+          <div class="more-sub">Прокачка железа</div>
+        </div>
+      </div>
+
+      <div class="more-item" id="menuRobot">
+        <span class="lock-badge" id="lockRobot">🔒</span>
+        <div class="more-icon-wrap ic-robot">🤖</div>
+        <div class="more-text">
+          <div class="more-title">Робот-майнер</div>
+          <div class="more-sub">Оффлайн-добыча</div>
+        </div>
+      </div>
+
       <div class="more-item" id="menuStaking">
         <span class="lock-badge" id="lockStaking">🔒</span>
-        <div class="more-icon-wrap">🏦</div>
+        <div class="more-icon-wrap ic-stake">🏦</div>
         <div class="more-text">
           <div class="more-title">Стейкинг</div>
           <div class="more-sub">MININ Stakers</div>
@@ -498,7 +625,7 @@
       </div>
 
       <div class="more-item" id="menuTransfer">
-        <div class="more-icon-wrap">🔁</div>
+        <div class="more-icon-wrap ic-transfer">🔁</div>
         <div class="more-text">
           <div class="more-title">Переводы</div>
           <div class="more-sub">Отправить другу</div>
@@ -506,7 +633,7 @@
       </div>
 
       <div class="more-item" id="menuFriends">
-        <div class="more-icon-wrap">🧸</div>
+        <div class="more-icon-wrap ic-friends">🧸</div>
         <div class="more-text">
           <div class="more-title">Друзья</div>
           <div class="more-sub">+0.1 MININ за друга</div>
@@ -514,7 +641,7 @@
       </div>
 
       <div class="more-item" id="menuWithdraw">
-        <div class="more-icon-wrap">💸</div>
+        <div class="more-icon-wrap ic-withdraw">💸</div>
         <div class="more-text">
           <div class="more-title">Вывод MININ</div>
           <div class="more-sub">На TON-кошелёк</div>
@@ -533,7 +660,7 @@
 
     <div class="glass-card" style="margin-bottom:12px;">
       <div style="font-weight:700; font-size:15px;">Бросить вызов другу</div>
-      <div class="modal-hint" id="duelBalHint" style="color:#111111; font-weight:700;">Доступно: 0.000000 MININ</div>
+      <div class="modal-hint" id="duelBalHint" style="color:#6ce0ff; font-weight:700;">Доступно: 0.000000 MININ</div>
       <input type="text" class="field-input" id="duelTargetInput" placeholder="ID или @username друга" />
       <input type="number" class="field-input" id="duelBetInput" step="0.01" placeholder="Ставка (мин. 0.01 MININ)" />
       <div class="controls">
@@ -564,14 +691,25 @@
     </div>
     <div class="glass-card">
       <div class="modal-hint">Мгновенный перевод любому игроку по Telegram ID или @username (мин. 0.01 MININ). Получателю придёт уведомление в Telegram.</div>
-      <div class="modal-hint" id="transferBalHint" style="color:#111111; font-weight:700;">Доступно: 0.000000 MININ</div>
+      <div class="modal-hint" id="transferBalHint" style="color:#6ce0ff; font-weight:700;">Доступно: 0.000000 MININ</div>
       <input type="text" class="field-input" id="transferTargetInput" placeholder="ID или @username получателя" />
       <input type="number" class="field-input" id="transferAmountInput" step="0.01" placeholder="Сумма (MININ)" />
       <button class="ctrl-btn primary" id="sendTransferBtn">🚀 Отправить MININ</button>
     </div>
   </div>
 
-  <!-- ВКЛАДКА 5: СТЕЙКИНГ -->
+  <!-- ВКЛАДКА 5: СЕРВЕРЫ -->
+  <div class="tab-page" id="pageServers">
+    <div class="sub-header">
+      <button class="back-btn" id="backFromServers">← Ещё</button>
+      <div class="section-title">🚀 Серверы</div>
+      <div style="width:68px;"></div>
+    </div>
+    <div class="modal-hint" style="margin-bottom:12px;">Улучшай железо, чтобы добывать больше MININ в секунду.</div>
+    <div id="serverList" style="display:flex; flex-direction:column; gap:12px;"></div>
+  </div>
+
+  <!-- ВКЛАДКА 6: СТЕЙКИНГ -->
   <div class="tab-page" id="pageStaking">
     <div class="sub-header">
       <button class="back-btn" id="backFromStaking">← Ещё</button>
@@ -582,7 +720,7 @@
     <div class="glass-card" style="margin-bottom:12px;">
       <div style="font-weight:700; font-size:15px;">MININ Stakers</div>
       <div class="modal-hint">Передай MININ команде на выбранный срок — по истечении времени монеты вернутся на баланс с процентом.</div>
-      <div class="modal-hint" id="stakeBalHint" style="color:#111111; font-weight:700;">Доступно: 0.000000 MININ</div>
+      <div class="modal-hint" id="stakeBalHint" style="color:#6ce0ff; font-weight:700;">Доступно: 0.000000 MININ</div>
       <select class="field-input" id="stakePlanSelect">
         <option value="1h">1 час — +2%</option>
         <option value="24h">24 часа — +10%</option>
@@ -602,7 +740,28 @@
     </div>
   </div>
 
-  <!-- ВКЛАДКА 6: ЧЕКИ -->
+  <!-- ВКЛАДКА 7: РОБОТ-МАЙНЕР -->
+  <div class="tab-page" id="pageRobot">
+    <div class="sub-header">
+      <button class="back-btn" id="backFromRobot">← Ещё</button>
+      <div class="section-title">🤖 Робот-майнер</div>
+      <div style="width:68px;"></div>
+    </div>
+
+    <div class="glass-card" id="robotCard">
+      <div class="server-head">
+        <span>🤖 Автономный майнер</span>
+        <span id="robotStatusBadge" style="color:#ffd166;">Не куплен</span>
+      </div>
+      <div class="server-desc">
+        Работает на облачном сервере, пока ты вне Mini App. Автоматически начисляет добытые MININ при следующем входе (до 12 часов оффлайн-работы подряд).
+      </div>
+      <div class="server-stats">Скорость зависит от уровня твоего текущего сервера</div>
+      <button class="ctrl-btn primary" id="buyRobotBtn">Купить за 5.00 MININ</button>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 8: ЧЕКИ -->
   <div class="tab-page" id="pageChecks">
     <div class="sub-header">
       <button class="back-btn" id="backFromChecks">← Ещё</button>
@@ -612,7 +771,7 @@
 
     <div class="glass-card" style="margin-bottom:12px;">
       <div style="font-weight:700; font-size:15px;">Создать чек на раздачу</div>
-      <div class="modal-hint" id="checkBalHint" style="color:#111111; font-weight:700;">Доступно: 0.000000 MININ</div>
+      <div class="modal-hint" id="checkBalHint" style="color:#6ce0ff; font-weight:700;">Доступно: 0.000000 MININ</div>
       <input type="number" class="field-input" id="checkAmountInput" step="0.01" placeholder="Сумма на 1 активацию (мин. 0.01)" />
       <input type="number" class="field-input" id="checkMaxUsesInput" min="1" max="1000" placeholder="Кол-во активаций (напр. 5)" />
       <button class="ctrl-btn primary" id="createCheckBtn">🧾 Создать чек</button>
@@ -648,12 +807,23 @@
     </div>
   </div>
 
+  <!-- Окно «Процесс майнинга» -->
+  <div class="modal-bg" id="scannerModal">
+    <div class="modal">
+      <h3>⚡ Процесс майнинга MININ</h3>
+      <div class="terminal" id="terminal">
+        <div class="terminal-title">LIVE MININ POOL SCANNER</div>
+      </div>
+      <button class="ctrl-btn primary" id="closeScanner">Свернуть</button>
+    </div>
+  </div>
+
   <!-- Окно рефералов -->
   <div class="modal-bg" id="refModal">
     <div class="modal">
       <h3>🧸 Приглашай друзей</h3>
-      <div class="modal-hint">Получай <b>+0.1 MININ</b> за каждого нового друга, который запустит кликер по твоей ссылке.</div>
-      <div class="modal-hint" id="refStats" style="color:#10b981; font-weight:700;">Приглашено: 0 чел. • Заработано: 0.0 MININ</div>
+      <div class="modal-hint">Получай <b>+0.1 MININ</b> за каждого нового друга, который запустит майнер по твоей ссылке.</div>
+      <div class="modal-hint" id="refStats" style="color:#4ce88a; font-weight:700;">Приглашено: 0 чел. • Заработано: 0.0 MININ</div>
       <div class="ref-box" id="refLinkBox">https://t.me/...</div>
       <div class="controls">
         <button class="ctrl-btn" id="copyRefBtn">📋 Копировать</button>
@@ -674,7 +844,7 @@
         <button class="ctrl-btn" id="closeWithdraw">Отмена</button>
         <button class="ctrl-btn primary" id="sendWithdraw">Отправить</button>
       </div>
-      <div style="border-top:1px solid rgba(0, 0, 0, 0.08); padding-top:10px; margin-top:4px;">
+      <div style="border-top:1px solid rgba(255,255,255,0.12); padding-top:10px; margin-top:4px;">
         <div style="font-size:13px; font-weight:700; margin-bottom:6px;">Мои заявки</div>
         <div class="user-list" id="withdrawHistoryList" style="max-height:150px;">
           <div class="modal-hint">Загрузка...</div>
@@ -728,6 +898,18 @@
       <h3 id="editUserTitle">Редактировать игрока</h3>
       <div class="modal-hint">Баланс (MININ):</div>
       <input type="number" id="editUserBalanceInput" step="0.01" placeholder="Новый баланс MININ" />
+      <div class="modal-hint">Уровень сервера:</div>
+      <select id="editUserServerInput">
+        <option value="1">Lv.1 — Newbie</option>
+        <option value="2">Lv.2 — Newbie 2.0</option>
+        <option value="3">Lv.3 — Балконная ферма</option>
+        <option value="4">Lv.4 — Квантовый тостер</option>
+      </select>
+      <div class="modal-hint">Робот-майнер (оффлайн-добыча):</div>
+      <select id="editUserRobotInput">
+        <option value="false">❌ Нет</option>
+        <option value="true">🤖 Да (Активен)</option>
+      </select>
       <div class="controls">
         <button class="ctrl-btn" id="closeEditUser">Отмена</button>
         <button class="ctrl-btn primary" id="saveEditUser">Сохранить</button>
@@ -737,19 +919,51 @@
 
   <script>
     // ==========================================
-    // НАСТРОЙКИ MININ CLICKER
+    // НАСТРОЙКИ MININ
     // ==========================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx8DkHkFdPCsMEOL1rjWQElcoBYbXcO-TPW6TaxGMx_6bm6ZXELh_26qIF4hOosAKic/exec";
     const BOT_USERNAME = "minin_cte9887bot";
     const ADMIN_PASSWORD = "23546";
 
-    const CLICK_REWARD = 0.5; // Награда за 1 клик
+    const SERVERS_TAB_OPEN = false;
     const STAKING_OPEN = false;
-    const MIN_WITHDRAW = 1000000;
-    const REF_BONUS = 10;
+    const ROBOT_MINER_OPEN = false;
+
+    const ROBOT_PRICE = 5.0;
+    const MIN_WITHDRAW = 10;
+    const REF_BONUS = 0.1;
 
     const ADMIN_IDS = ["6984423889", "local_test"];
     const WHITELIST_IDS = ["6984423889", "local_test", "8400714807"];
+
+    const SERVERS = [
+      {
+        level: 1, name: "Newbie",
+        desc: "Старый ноутбук из 2012-го, который греется от открытого блокнота. Главное — не чихать рядом.",
+        price: 0, hashMin: 23, hashMax: 27,
+        clickReward: 0.005, minAuto: 0.000010, maxAuto: 0.000040
+      },
+      {
+        level: 2, name: "Newbie 2.0",
+        desc: "Тот же ноутбук, но на подставке из учебников и с обдувом от настольного вентилятора. Копает в 2 раза бодрее!",
+        price: 2.50, hashMin: 48, hashMax: 56,
+        clickReward: 0.000005, minAuto: 0.000020, maxAuto: 0.000080
+      },
+      {
+        level: 3, name: "Балконная ферма",
+        desc: "Три б/у видеокарты на деревянной табуретке. Соседи думают, что у тебя дома взлетает Боинг, зато зимой батареи можно не включать.",
+        price: 0, comingSoon: true, hashMin: 110, hashMax: 130,
+        clickReward: 0.00001, minAuto: 0.000040, maxAuto: 0.000160
+      },
+      {
+        level: 4, name: "Квантовый тостер",
+        desc: "Секретная разработка из гаража. Питается напрямую от городской подстанции и поджаривает хлеб параллельно с майнингом.",
+        price: 0, comingSoon: true, hashMin: 280, hashMax: 320,
+        clickReward: 0.00005, minAuto: 0.000080, maxAuto: 0.000320
+      }
+    ];
+
+    const SCAN_SPEED_MS = 180;
 
     const tg = window.Telegram?.WebApp;
     let tgUser = { id: "local_test", username: "@guest" };
@@ -758,7 +972,7 @@
     if (tg) {
       tg.ready();
       tg.expand();
-      if (tg.setHeaderColor) tg.setHeaderColor("#f4f6f8");
+      if (tg.setHeaderColor) tg.setHeaderColor("#02050d");
       startParam = tg.initDataUnsafe?.start_param || "";
       if (tg.initDataUnsafe?.user) {
         const u = tg.initDataUnsafe.user;
@@ -768,20 +982,33 @@
     }
 
     let balance = parseFloat(localStorage.getItem("minin_balance") || "0");
+    let serverLevel = parseInt(localStorage.getItem("minin_server_level") || "1");
+    let hasRobot = localStorage.getItem("minin_has_robot") === "true";
     let pendingEarned = 0;
     let refCount = 0;
+    let isMining = true;
+    let scanCount = 0;
+    let targetHit = randomTarget();
     let editingUserId = null;
 
     let activeDuel = null;
     let serverTimeOffset = 0;
 
     const balanceEl = document.getElementById("balance");
+    const rankServerName = document.getElementById("rankServerName");
+    const terminalEl = document.getElementById("terminal");
     const mineBtn = document.getElementById("mineBtn");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const statusDot = document.getElementById("statusDot");
+    const hashValueEl = document.getElementById("hashValue");
+    const hashSubEl = document.getElementById("hashSub");
     const duelBanner = document.getElementById("duelBanner");
     const duelBannerInfo = document.getElementById("duelBannerInfo");
     const duelBannerTimer = document.getElementById("duelBannerTimer");
 
     function updateMenuLocks() {
+      document.getElementById("lockServers").classList.toggle("show", !SERVERS_TAB_OPEN);
+      document.getElementById("lockRobot").classList.toggle("show", !ROBOT_MINER_OPEN);
       document.getElementById("lockStaking").classList.toggle("show", !STAKING_OPEN);
     }
 
@@ -800,6 +1027,15 @@
       return val.toFixed(9).replace(/0+$/, "").replace(/\.$/, "");
     }
 
+    function getCurrentServer() {
+      return SERVERS.find(s => s.level === serverLevel) || SERVERS[0];
+    }
+
+    function updateServerUI() {
+      rankServerName.textContent = getCurrentServer().name;
+      localStorage.setItem("minin_server_level", String(serverLevel));
+    }
+
     function showNotice(text) {
       if (tg?.showAlert) tg.showAlert(text);
       else alert(text);
@@ -814,12 +1050,40 @@
       return await res.json();
     }
 
+    function randomTarget() {
+      const options = [4, 5, 6, 7, 8, 9];
+      return options[Math.floor(Math.random() * options.length)];
+    }
+
+    function randomReward() {
+      const srv = getCurrentServer();
+      return srv.minAuto + Math.random() * (srv.maxAuto - srv.minAuto);
+    }
+
+    function generateFakeAddress() {
+      const prefix = Math.random() > 0.5 ? "UQ" : "EQ";
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+      let body = "";
+      for (let i = 0; i < 46; i++) body += chars.charAt(Math.floor(Math.random() * chars.length));
+      return prefix + body;
+    }
+
+    function addLog(text, className) {
+      const line = document.createElement("div");
+      line.className = className;
+      line.textContent = text;
+      terminalEl.appendChild(line);
+      while (terminalEl.children.length > 35) terminalEl.removeChild(terminalEl.children[1]);
+      terminalEl.scrollTop = terminalEl.scrollHeight;
+    }
+
     function updateBalanceUI() {
       balanceEl.textContent = balance.toFixed(9);
       localStorage.setItem("minin_balance", balance.toFixed(9));
     }
 
     async function triggerAutoBan(reason) {
+      isMining = false;
       document.getElementById("banReason").textContent = "Аккаунт заблокирован автоматически: " + reason;
       document.getElementById("banScreen").classList.add("open");
       if (SCRIPT_URL.startsWith("http")) {
@@ -848,11 +1112,25 @@
         });
         if (data.ok) {
           if (data.banned) {
+            isMining = false;
             document.getElementById("banScreen").classList.add("open");
             return;
           }
           balance = (parseFloat(data.balance) || 0) + pendingEarned;
           refCount = parseInt(data.refCount) || 0;
+          if (data.serverLevel) {
+            serverLevel = parseInt(data.serverLevel);
+            updateServerUI();
+          }
+          if (data.hasRobot !== undefined) {
+            hasRobot = Boolean(data.hasRobot);
+            localStorage.setItem("minin_has_robot", String(hasRobot));
+          }
+          if (data.offlineEarned && parseFloat(data.offlineEarned) > 0) {
+            const off = parseFloat(data.offlineEarned);
+            addLog(`[ROBOT] Оффлайн-добыча: +${off.toFixed(6)} MININ`, "log-hit");
+            showNotice(`🤖 Пока тебя не было, Робот-майнер добыл +${off.toFixed(6)} MININ!`);
+          }
           updateBalanceUI();
         } else {
           pendingEarned += toSend;
@@ -862,13 +1140,23 @@
       }
     }
 
+    // === ОКНО «ПРОЦЕСС МАЙНИНГА» ===
+    const scannerModal = document.getElementById("scannerModal");
+    document.getElementById("openScannerBtn").addEventListener("click", () => {
+      scannerModal.classList.add("open");
+      terminalEl.scrollTop = terminalEl.scrollHeight;
+    });
+    document.getElementById("closeScanner").addEventListener("click", () => scannerModal.classList.remove("open"));
+
     // === НАВИГАЦИЯ ===
     const pages = {
       main: document.getElementById("pageMain"),
       more: document.getElementById("pageMore"),
       duels: document.getElementById("pageDuels"),
       transfer: document.getElementById("pageTransfer"),
+      servers: document.getElementById("pageServers"),
       staking: document.getElementById("pageStaking"),
+      robot: document.getElementById("pageRobot"),
       checks: document.getElementById("pageChecks")
     };
 
@@ -877,13 +1165,25 @@
       pages[name].classList.add("active");
     }
 
+    function tryOpenServers() {
+      const isAdmin = ADMIN_IDS.includes(tgUser.id);
+      if (!SERVERS_TAB_OPEN && !isAdmin) {
+        return showNotice("🔒 Вкладка «Серверы» откроется только в 17:00.");
+      }
+      renderServers();
+      openPage("servers");
+    }
+
     document.getElementById("navMain").addEventListener("click", () => openPage("main"));
     document.getElementById("navMore").addEventListener("click", () => { updateMenuLocks(); openPage("more"); });
     document.getElementById("backFromMore").addEventListener("click", () => openPage("main"));
     document.getElementById("backFromDuels").addEventListener("click", () => openPage("more"));
     document.getElementById("backFromTransfer").addEventListener("click", () => openPage("more"));
+    document.getElementById("backFromServers").addEventListener("click", () => openPage("more"));
     document.getElementById("backFromStaking").addEventListener("click", () => openPage("more"));
+    document.getElementById("backFromRobot").addEventListener("click", () => openPage("more"));
     document.getElementById("backFromChecks").addEventListener("click", () => openPage("more"));
+    document.getElementById("openServersFromRank").addEventListener("click", tryOpenServers);
 
     document.getElementById("menuDuels").addEventListener("click", () => {
       document.getElementById("duelBalHint").textContent = `Доступно: ${balance.toFixed(6)} MININ`;
@@ -908,6 +1208,15 @@
       openPage("staking");
       loadStakes();
     });
+    document.getElementById("menuRobot").addEventListener("click", () => {
+      const isAdmin = ADMIN_IDS.includes(tgUser.id);
+      if (!ROBOT_MINER_OPEN && !isAdmin) {
+        return showNotice("🔒 «Робот-майнер» скоро станет доступен для всех игроков!");
+      }
+      renderRobotUI();
+      openPage("robot");
+    });
+    document.getElementById("menuServers").addEventListener("click", tryOpenServers);
     document.getElementById("menuTransfer").addEventListener("click", () => {
       document.getElementById("transferBalHint").textContent = `Доступно: ${balance.toFixed(6)} MININ`;
       openPage("transfer");
@@ -995,7 +1304,7 @@
           card.innerHTML = `
             <div class="server-head">
               <span>🧾 ${c.amountPerUse} MININ × ${c.maxUses}</span>
-              <span style="color:${done ? '#9ca3af' : '#10b981'};">${c.claimedCount} / ${c.maxUses}</span>
+              <span style="color:${done ? '#8b949e' : '#4ce88a'};">${c.claimedCount} / ${c.maxUses}</span>
             </div>
             <div class="ref-box">${link}</div>
             <div class="controls">
@@ -1015,7 +1324,7 @@
 
         listEl.querySelectorAll("[data-share-chk]").forEach(btn => {
           btn.addEventListener("click", () => {
-            const txt = encodeURIComponent(`🧾 Забирай чек на ${btn.dataset.amt} MININ в MININ Clicker!`);
+            const txt = encodeURIComponent(`🧾 Забирай чек на ${btn.dataset.amt} MININ в MININ Cloud Miner!`);
             const url = encodeURIComponent(btn.dataset.shareChk);
             const tgShare = `https://t.me/share/url?url=${url}&text=${txt}`;
             if (tg?.openTelegramLink) tg.openTelegramLink(tgShare);
@@ -1080,6 +1389,52 @@
       btn.disabled = false;
     });
 
+    // === РОБОТ-МАЙНЕР ===
+    function renderRobotUI() {
+      const badge = document.getElementById("robotStatusBadge");
+      const btn = document.getElementById("buyRobotBtn");
+      const card = document.getElementById("robotCard");
+      if (hasRobot) {
+        badge.textContent = "✅ Активен"; badge.style.color = "#4ce88a";
+        card.classList.add("active");
+        btn.textContent = "✅ Робот работает"; btn.disabled = true;
+      } else {
+        badge.textContent = "Не куплен"; badge.style.color = "#ffd166";
+        card.classList.remove("active");
+        btn.textContent = `Купить за ${ROBOT_PRICE.toFixed(2)} MININ`; btn.disabled = false;
+      }
+    }
+
+    document.getElementById("buyRobotBtn").addEventListener("click", async () => {
+      if (hasRobot) return;
+      if (balance < ROBOT_PRICE) return showNotice(`Недостаточно MININ! Нужно ${ROBOT_PRICE.toFixed(2)} MININ.`);
+      if (!SCRIPT_URL.startsWith("http")) return showNotice("Не настроен SCRIPT_URL.");
+
+      const btn = document.getElementById("buyRobotBtn");
+      btn.disabled = true; btn.textContent = "Покупка...";
+      const toSend = pendingEarned; pendingEarned = 0;
+
+      try {
+        const res = await apiCall({ action: "buy_robot", userId: tgUser.id, earned: toSend });
+        if (res.ok) {
+          balance = (parseFloat(res.balance) || 0) + pendingEarned;
+          hasRobot = true;
+          localStorage.setItem("minin_has_robot", "true");
+          updateBalanceUI();
+          renderRobotUI();
+          showNotice("🤖 Робот-майнер активирован!");
+        } else {
+          pendingEarned += toSend;
+          showNotice("Ошибка: " + (res.error || "не удалось купить"));
+          renderRobotUI();
+        }
+      } catch (e) {
+        pendingEarned += toSend;
+        showNotice("Ошибка сети.");
+        renderRobotUI();
+      }
+    });
+
     // === СТЕЙКИНГ ===
     async function loadStakes() {
       const listEl = document.getElementById("stakesList");
@@ -1103,8 +1458,8 @@
           const mins = Math.floor((leftSec % 3600) / 60);
           const timeLeft = leftSec > 0 ? `⏱ Осталось: ${hrs}ч ${mins}м` : "⏳ Выплата...";
           const statusHtml = st.status === "completed"
-            ? `<span style="color:#10b981;">✅ Выплачено</span>`
-            : `<span style="color:#d97706;">${timeLeft}</span>`;
+            ? `<span style="color:#4ce88a;">✅ Выплачено</span>`
+            : `<span style="color:#ffd166;">${timeLeft}</span>`;
 
           const card = document.createElement("div");
           card.className = "glass-card" + (st.status === "active" ? " active" : "");
@@ -1209,10 +1564,10 @@
 
           if (d.status === "pending") {
             if (isChallenger) {
-              statusHtml = `<span style="color:#d97706;">⏳ Ждём ответа</span>`;
+              statusHtml = `<span style="color:#ffd166;">⏳ Ждём ответа</span>`;
               actionHtml = `<button class="ctrl-btn danger" data-duel-act="cancel" data-id="${d.duelId}">Отменить вызов</button>`;
             } else {
-              statusHtml = `<span style="color:#10b981;">🔥 Входящий вызов!</span>`;
+              statusHtml = `<span style="color:#4ce88a;">🔥 Входящий вызов!</span>`;
               actionHtml = `
                 <div class="controls">
                   <button class="ctrl-btn primary" data-duel-act="accept" data-id="${d.duelId}">✅ Принять</button>
@@ -1220,18 +1575,18 @@
                 </div>`;
             }
           } else if (d.status === "active") {
-            statusHtml = `<span style="color:#ef4444;">⚔️ ИДЁТ ДУЭЛЬ</span>`;
+            statusHtml = `<span style="color:#ff7b54;">⚔️ ИДЁТ ДУЭЛЬ</span>`;
             actionHtml = `<button class="ctrl-btn primary" id="goMineDuelBtn">⛏ Перейти и кликать!</button>`;
           } else if (d.status === "finished") {
             const myClicks = isChallenger ? d.challengerClicks : d.opponentClicks;
             const oppClicks = isChallenger ? d.opponentClicks : d.challengerClicks;
-            if (d.winnerId === "draw") statusHtml = `<span style="color:#111111;">🤝 Ничья (${myClicks} : ${oppClicks})</span>`;
-            else if (d.winnerId === tgUser.id) statusHtml = `<span style="color:#10b981;">🏆 Победа! (${myClicks} : ${oppClicks})</span>`;
-            else statusHtml = `<span style="color:#ef4444;">😔 Поражение (${myClicks} : ${oppClicks})</span>`;
+            if (d.winnerId === "draw") statusHtml = `<span style="color:#6ce0ff;">🤝 Ничья (${myClicks} : ${oppClicks})</span>`;
+            else if (d.winnerId === tgUser.id) statusHtml = `<span style="color:#4ce88a;">🏆 Победа! (${myClicks} : ${oppClicks})</span>`;
+            else statusHtml = `<span style="color:#ff6b6b;">😔 Поражение (${myClicks} : ${oppClicks})</span>`;
           } else if (d.status === "declined") {
-            statusHtml = `<span style="color:#9ca3af;">❌ Отклонён</span>`;
+            statusHtml = `<span style="opacity:0.6;">❌ Отклонён</span>`;
           } else {
-            statusHtml = `<span style="color:#9ca3af;">🚫 Отменён</span>`;
+            statusHtml = `<span style="opacity:0.6;">🚫 Отменён</span>`;
           }
 
           const card = document.createElement("div");
@@ -1364,6 +1719,7 @@
           document.getElementById("transferBalHint").textContent = `Доступно: ${balance.toFixed(6)} MININ`;
           document.getElementById("transferTargetInput").value = "";
           document.getElementById("transferAmountInput").value = "";
+          addLog(`[SYS] Перевод ${amount} MININ -> ${res.recipient}`, "log-sys");
           showNotice(`✅ Переведено ${amount} MININ игроку ${res.recipient}!`);
         } else {
           pendingEarned += toSend; showNotice("Ошибка: " + (res.error || "не удалось выполнить перевод"));
@@ -1374,6 +1730,82 @@
         btn.disabled = false; btn.textContent = "🚀 Отправить MININ";
       }
     });
+
+    // === ПРОКАЧКА СЕРВЕРА ===
+    function renderServers() {
+      const list = document.getElementById("serverList");
+      list.innerHTML = "";
+      const isAdmin = ADMIN_IDS.includes(tgUser.id);
+
+      SERVERS.forEach(s => {
+        const isOwned = serverLevel >= s.level;
+        const isCurrent = serverLevel === s.level;
+        const card = document.createElement("div");
+        card.className = "glass-card" + (isCurrent ? " active" : "");
+
+        let btnHtml = "";
+        if (isCurrent) btnHtml = `<button class="ctrl-btn primary" disabled>✅ Активен</button>`;
+        else if (s.comingSoon && !isAdmin) btnHtml = `<button class="ctrl-btn" disabled style="opacity:0.55; cursor:not-allowed;">⏳ СКОРО</button>`;
+        else if (s.comingSoon && isAdmin) btnHtml = `<button class="ctrl-btn primary" data-admin-srv="${s.level}">🛠 Включить (Админ)</button>`;
+        else if (isOwned) btnHtml = `<button class="ctrl-btn" disabled>Куплено</button>`;
+        else btnHtml = `<button class="ctrl-btn primary" data-buy="${s.level}">Купить за ${s.price.toFixed(2)} MININ</button>`;
+
+        card.innerHTML = `
+          <div class="server-head">
+            <span>🚀 ${s.name}</span>
+            <span style="color:#4ce88a;">${s.hashMin}–${s.hashMax} MH/s</span>
+          </div>
+          <div class="server-desc">${s.desc}</div>
+          <div class="server-stats">Клик: +${formatAmount(s.clickReward)} MININ • Автоподбор: x${s.level}</div>
+          ${btnHtml}
+        `;
+        list.appendChild(card);
+      });
+
+      list.querySelectorAll("[data-buy]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const targetLvl = parseInt(btn.dataset.buy);
+          const srv = SERVERS.find(x => x.level === targetLvl);
+          if (!srv) return;
+          if (balance < srv.price) return showNotice(`Недостаточно MININ! Нужно ${srv.price.toFixed(2)} MININ.`);
+
+          btn.disabled = true; btn.textContent = "Покупка...";
+          if (!SCRIPT_URL.startsWith("http")) {
+            balance -= srv.price; serverLevel = targetLvl;
+            updateBalanceUI(); updateServerUI(); renderServers();
+            return showNotice(`Сервер ${srv.name} активирован!`);
+          }
+
+          const toSend = pendingEarned; pendingEarned = 0;
+          try {
+            const res = await apiCall({ action: "buy_server", userId: tgUser.id, level: targetLvl, earned: toSend });
+            if (res.ok) {
+              balance = (parseFloat(res.balance) || 0) + pendingEarned;
+              serverLevel = parseInt(res.serverLevel);
+              updateBalanceUI(); updateServerUI(); renderServers();
+              addLog(`[SYS] Активирован сервер: ${srv.name}!`, "log-sys");
+              showNotice(`Поздравляем! Сервер ${srv.name} запущен.`);
+            } else {
+              pendingEarned += toSend; showNotice("Ошибка: " + (res.error || "не удалось купить")); renderServers();
+            }
+          } catch (e) {
+            pendingEarned += toSend; showNotice("Ошибка сети."); renderServers();
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-admin-srv]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const targetLvl = parseInt(btn.dataset.adminSrv);
+          serverLevel = targetLvl; updateServerUI(); renderServers();
+          if (SCRIPT_URL.startsWith("http")) {
+            await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, targetId: tgUser.id, serverLevel: targetLvl });
+          }
+          addLog(`[SYS] Админ-режим: сервер Lv.${targetLvl}`, "log-sys");
+          showNotice(`Админ-режим: сервер Lv.${targetLvl} активирован!`);
+        });
+      });
+    }
 
     // === 3D-НАКЛОН МОНЕТЫ + КЛИК + АНТИКЛИКЕР ===
     let clickTimes = [];
@@ -1411,18 +1843,27 @@
 
       if (activeDuel) activeDuel.clicks++;
 
-      balance += CLICK_REWARD;
-      pendingEarned += CLICK_REWARD;
+      const srv = getCurrentServer();
+      balance += srv.clickReward;
+      pendingEarned += srv.clickReward;
       updateBalanceUI();
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
 
       const floatEl = document.createElement("div");
       floatEl.className = "float-text";
-      floatEl.textContent = `+${formatAmount(CLICK_REWARD)}`;
+      floatEl.textContent = `+${formatAmount(srv.clickReward)}`;
       floatEl.style.left = x + "px";
       floatEl.style.top = y + "px";
       document.body.appendChild(floatEl);
       setTimeout(() => floatEl.remove(), 850);
+    });
+
+    toggleBtn.addEventListener("click", () => {
+      isMining = !isMining;
+      statusDot.classList.toggle("paused", !isMining);
+      hashSubEl.textContent = isMining ? "MH/s • ON" : "PAUSED";
+      if (!isMining) hashValueEl.textContent = "0.0";
+      addLog(isMining ? "[SYS] Поток майнинга возобновлен" : "[SYS] Поток приостановлен", "log-sys");
     });
 
     // === РЕФЕРАЛЬНАЯ СИСТЕМА ===
@@ -1434,7 +1875,7 @@
       catch (e) { showNotice("Скопируйте ссылку вручную из поля выше."); }
     });
     document.getElementById("shareRefBtn").addEventListener("click", () => {
-      const shareText = encodeURIComponent("⛏ Запускай кликер MININ вместе со мной!");
+      const shareText = encodeURIComponent("⛏ Запускай облачный майнер MININ вместе со мной!");
       const shareUrl = encodeURIComponent(getRefLink());
       const tgShare = `https://t.me/share/url?url=${shareUrl}&text=${shareText}`;
       if (tg?.openTelegramLink) tg.openTelegramLink(tgShare);
@@ -1460,11 +1901,11 @@
         }
         listEl.innerHTML = "";
         res.withdrawals.forEach(w => {
-          let stText = "⏳ В обработке", stColor = "#d97706";
+          let stText = "⏳ В обработке", stColor = "#ffd166";
           if (w.status === "paid" || w.status === "выплачено" || w.status === "done") {
-            stText = "✅ Выплачено"; stColor = "#10b981";
+            stText = "✅ Выплачено"; stColor = "#4ce88a";
           } else if (w.status === "rejected" || w.status === "отклонено") {
-            stText = "❌ Отклонено"; stColor = "#ef4444";
+            stText = "❌ Отклонено"; stColor = "#ff6b6b";
           }
           const shortW = w.wallet.length > 14 ? `${w.wallet.slice(0, 6)}...${w.wallet.slice(-6)}` : w.wallet;
           const item = document.createElement("div");
@@ -1474,7 +1915,7 @@
               <span>${w.amount} MININ (${w.date})</span>
               <span style="color:${stColor};">${stText}</span>
             </div>
-            <div style="color:#6b7280; font-size:11px;">Кошелёк: ${shortW}</div>
+            <div style="opacity:0.65; font-size:11px;">Кошелёк: ${shortW}</div>
           `;
           listEl.appendChild(item);
         });
@@ -1574,13 +2015,14 @@
         data.users.forEach(u => {
           const item = document.createElement("div");
           item.className = "user-item" + (u.banned ? " banned" : "");
+          const robotIcon = u.hasRobot ? " • 🤖" : "";
           item.innerHTML = `
             <div class="user-top">
-              <span>${u.username} (${u.userId}) • 👥${u.refCount || 0}</span>
-              <span style="color:#111111;">${Number(u.balance).toFixed(5)}</span>
+              <span>${u.username} (${u.userId}) • 👥${u.refCount || 0} • 🚀Lv.${u.serverLevel || 1}${robotIcon}</span>
+              <span style="color:#6ce0ff;">${Number(u.balance).toFixed(5)}</span>
             </div>
             <div class="user-actions">
-              <button class="mini-btn" data-edit="${u.userId}" data-name="${u.username}" data-bal="${u.balance}">✏️ Изменить</button>
+              <button class="mini-btn" data-edit="${u.userId}" data-name="${u.username}" data-bal="${u.balance}" data-srv="${u.serverLevel || 1}" data-robot="${u.hasRobot ? 'true' : 'false'}">✏️ Изменить</button>
               <button class="mini-btn ${u.banned ? 'unban' : 'ban'}" data-ban="${u.userId}" data-state="${u.banned}">
                 ${u.banned ? '✅ Разбан' : '🚫 Бан'}
               </button>
@@ -1594,6 +2036,8 @@
             editingUserId = btn.dataset.edit;
             document.getElementById("editUserTitle").textContent = `Игрок: ${btn.dataset.name}`;
             document.getElementById("editUserBalanceInput").value = btn.dataset.bal;
+            document.getElementById("editUserServerInput").value = btn.dataset.srv;
+            document.getElementById("editUserRobotInput").value = btn.dataset.robot;
             document.getElementById("editUserModal").classList.add("open");
           });
         });
@@ -1615,18 +2059,23 @@
     document.getElementById("closeEditUser").addEventListener("click", () => document.getElementById("editUserModal").classList.remove("open"));
     document.getElementById("saveEditUser").addEventListener("click", async () => {
       const newBal = parseFloat(document.getElementById("editUserBalanceInput").value);
+      const newSrv = parseInt(document.getElementById("editUserServerInput").value);
+      const newRobot = document.getElementById("editUserRobotInput").value === "true";
       if (isNaN(newBal) || newBal < 0) return showNotice("Введите корректный баланс.");
 
       await apiCall({
         action: "admin_update",
         password: ADMIN_PASSWORD,
         targetId: editingUserId,
-        newBalance: newBal
+        newBalance: newBal,
+        serverLevel: newSrv,
+        hasRobot: newRobot
       });
 
       if (editingUserId === tgUser.id) {
-        balance = newBal; pendingEarned = 0;
-        updateBalanceUI();
+        balance = newBal; pendingEarned = 0; serverLevel = newSrv; hasRobot = newRobot;
+        localStorage.setItem("minin_has_robot", String(hasRobot));
+        updateBalanceUI(); updateServerUI(); renderRobotUI();
       }
       document.getElementById("editUserModal").classList.remove("open");
       showNotice("Данные игрока обновлены!");
@@ -1636,6 +2085,7 @@
     // Старт
     updateMenuLocks();
     updateBalanceUI();
+    updateServerUI();
     syncWithServer().then(() => {
       if (startParam && startParam.startsWith("chk_")) {
         claimCheckByCode(startParam, true);
@@ -1644,6 +2094,31 @@
     loadDuels();
     setInterval(syncWithServer, 15000);
     setInterval(loadDuels, 20000);
+
+    addLog("[SYS] Подключение к пулу MININ...", "log-sys");
+    addLog("[SYS] Синхронизация аккаунта... OK", "log-sys");
+
+    setInterval(() => {
+      if (!isMining) return;
+      scanCount++;
+      const srv = getCurrentServer();
+      const addr = generateFakeAddress();
+      const shortAddr = `${addr.slice(0, 8)}...${addr.slice(-6)}`;
+      const fakeHash = (srv.hashMin + Math.random() * (srv.hashMax - srv.hashMin)).toFixed(1);
+      hashValueEl.textContent = fakeHash;
+
+      if (scanCount >= targetHit) {
+        const reward = randomReward();
+        balance += reward;
+        pendingEarned += reward;
+        updateBalanceUI();
+        addLog(`[HIT] ${shortAddr} -> +${reward.toFixed(6)} MININ!`, "log-hit");
+        scanCount = 0;
+        targetHit = randomTarget();
+      } else {
+        addLog(`[SCAN] ${shortAddr} | 0.00000`, "log-scan");
+      }
+    }, SCAN_SPEED_MS);
   </script>
 </body>
 </html>
